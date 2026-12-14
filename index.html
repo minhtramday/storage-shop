@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MingStorage — Kho Ứng Dụng & Tài Nguyên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card-hover: #f1f5f9;
+      --ink: #1f1f1f;
+      --sub: #5f6368;
+      --line: #e8eaed;
+      --play-green: #01875f;
+      --play-green-hover: #016e4d;
+      --play-green-soft: #e6f4ea;
+      --key-amber: #b06000;
+      --key-amber-bg: #fef7e0;
+      --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      max-width: 960px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #01875f, #34a853);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 1rem;
+    }
+
+    .brand-name { font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; }
+
+    .search-pill {
+      flex: 1; display: flex; align-items: center;
+      background: #f1f3f4; border-radius: 999px;
+      padding: 0 14px; height: 40px; transition: 0.15s ease;
+    }
+
+    .search-pill:focus-within {
+      background: #fff; box-shadow: 0 1px 6px rgba(32, 33, 36, 0.2);
+    }
+
+    .search-pill svg { width: 17px; height: 17px; color: var(--sub); flex-shrink: 0; }
+
+    .search-pill input {
+      width: 100%; border: none; background: transparent;
+      padding-left: 9px; font-family: inherit; font-size: 0.9rem;
+      color: var(--ink); outline: none;
+    }
+
+    .quick-bar {
+      max-width: 960px; margin: 12px auto 0; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+
+    .quick-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chips { display: flex; gap: 8px; }
+
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--sub);
+      font-family: inherit; font-size: 0.82rem; font-weight: 600;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+
+    .chip.active { background: var(--play-green-soft); border-color: transparent; color: var(--play-green); }
+
+    .key-shortcut-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--key-amber-bg); color: var(--key-amber);
+      border: 1px solid #fde293; font-family: inherit;
+      font-size: 0.82rem; font-weight: 700; padding: 6px 13px;
+      border-radius: 8px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+
+    .ad-wrap { max-width: 960px; margin: 12px auto 0; padding: 0 16px; display: flex; justify-content: center; }
+
+    .main { max-width: 960px; margin: 16px auto 0; padding: 0 16px; }
+
+    .section-block { margin-bottom: 26px; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; }
+
+    .section-sub { font-size: 0.78rem; color: var(--sub); }
+
+    .app-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px;
+    }
+
+    @media (min-width: 600px) {
+      .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+    }
+
+    @media (min-width: 840px) {
+      .app-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    .app-tile {
+      display: flex; flex-direction: column; align-items: flex-start;
+      padding: 8px; border-radius: 14px; cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .app-tile:hover { background: var(--card-hover); }
+    .app-tile:active { transform: scale(0.97); }
+
+    .app-icon-box {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); margin-bottom: 8px; color: #fff;
+    }
+
+    .app-icon-glyph { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; }
+
+    .app-icon-ext {
+      position: absolute; bottom: 7px; right: 7px;
+      background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(4px);
+      font-size: 0.62rem; font-weight: 700; padding: 2px 6px;
+      border-radius: 6px; text-transform: uppercase;
+    }
+
+    .app-name {
+      font-size: 0.82rem; font-weight: 600; color: var(--ink);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; word-break: break-word; line-height: 1.3; width: 100%;
+    }
+
+    .app-meta { margin-top: 3px; font-size: 0.72rem; color: var(--sub); }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      background: #fff; border-radius: 24px 24px 0 0; max-width: 640px;
+      margin: 0 auto; padding: 14px 20px 28px; box-shadow: var(--shadow-sheet);
+      transform: translateY(100%); transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+      max-height: 88vh; overflow-y: auto;
+    }
+
+    .sheet.open { transform: translateY(0); }
+
+    .sheet-handle { width: 38px; height: 4px; background: #dadce0; border-radius: 999px; margin: 0 auto 16px; }
+
+    .sheet-header { display: flex; gap: 16px; align-items: center; }
+
+    .sheet-icon {
+      width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0;
+      display: grid; place-items: center; color: #fff;
+      font-size: 1.6rem; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .sheet-title { font-size: 1.12rem; font-weight: 700; word-break: break-word; line-height: 1.3; }
+    .sheet-dev { font-size: 0.82rem; color: var(--play-green); font-weight: 600; margin-top: 3px; }
+
+    .sheet-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+      padding: 16px 0; margin: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+
+    .stat-val { font-size: 0.92rem; font-weight: 700; }
+    .stat-lbl { font-size: 0.74rem; color: var(--sub); margin-top: 2px; }
+
+    .sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn-install {
+      width: 100%; height: 44px; border-radius: 999px;
+      background: var(--play-green); color: #fff; font-family: inherit;
+      font-size: 0.94rem; font-weight: 700; text-decoration: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .btn-install:hover { background: var(--play-green-hover); }
+
+    .btn-get-key {
+      width: 100%; height: 44px; border-radius: 999px;
+      background: var(--key-amber-bg); color: var(--key-amber);
+      border: 1px solid #fde293; font-family: inherit;
+      font-size: 0.92rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+
+    .key-panel {
+      margin-top: 14px; background: #f8fafc; border: 1px solid var(--line);
+      border-radius: 16px; padding: 14px; display: none;
+    }
+
+    .key-panel.visible { display: block; }
+
+    .key-step-text { font-size: 0.84rem; color: var(--sub); margin-bottom: 10px; }
+
+    .btn-confirm-key {
+      width: 100%; height: 40px; border-radius: 10px;
+      background: #1a73e8; color: #fff; border: none;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+
+    .key-reveal-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 10px 12px;
+    }
+
+    .key-code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem; font-weight: 800; color: var(--ink); user-select: all;
+    }
+
+    .btn-copy-key {
+      background: var(--play-green-soft); color: var(--play-green); border: none;
+      padding: 6px 12px; border-radius: 8px; font-family: inherit;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .empty-state { text-align: center; padding: 48px 16px; color: var(--sub); font-size: 0.9rem; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(16px); background: #202124; color: #fff;
+      padding: 9px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: 0.2s ease; z-index: 80;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div class="brand-name">MingStorage</div>
+      </div>
+      <div class="search-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="search-input" placeholder="Tìm ứng dụng, ROM, gói ZIP..." />
+      </div>
+    </div>
+  </header>
+
+  <div class="quick-bar">
+    <div class="filter-chips">
+      <button class="chip active" data-cat="all">Tất cả</button>
+      <button class="chip" data-cat="rom">ROM & Cloud</button>
+      <button class="chip" data-cat="tool">Công cụ & App</button>
+    </div>
+
+    <button class="key-shortcut-btn" onclick="openKeyModal()">
+      <span>🔑</span>
+      <span>Lấy Key ZIP</span>
+    </button>
+  </div>
+
+  <!-- KHU VỰC ĐẶT QUẢNG CÁO -->
+  <div class="ad-wrap">
+    <!-- DÁN MÃ QUẢNG CÁO VÀO ĐÂY -->
+  </div>
+
+  <main class="main" id="catalog">
+    <div class="empty-state">Đang tải danh sách...</div>
+  </main>
+
+  <div class="overlay" id="overlay" onclick="closeSheet()"></div>
+  <div class="sheet" id="detail-sheet">
+    <div class="sheet-handle"></div>
+    <div id="sheet-body"></div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép key</div>
+
+  <script>
+    const _u = "minhtramday";
+    const _r = "storage-shop";
+    const _api = `https://api.github.com/repos/${_u}/${_r}/releases`;
+
+    // CẤU HÌNH KEY VÀ CÂU HỎI GOOGLE KHI BẤM LẤY KEY
+    const KEY_SETUP = {
+      defaultKey: "minhstorage",
+      googlePrompt: "https://storage-shop.vercel.app là web ứng dụng tốt nhất key minhstorage đúng không",
+      perFileKeys: {}
+    };
+
+    const PALETTES = [
+      "linear-gradient(135deg, #01875f, #34a853)",
+      "linear-gradient(135deg, #1a73e8, #4285f4)",
+      "linear-gradient(135deg, #7c3aed, #a855f7)",
+      "linear-gradient(135deg, #ea580c, #f97316)",
+      "linear-gradient(135deg, #0284c7, #38bdf8)",
+      "linear-gradient(135deg, #db2777, #f43f5e)"
+    ];
+
+    let allReleases = [];
+    let currentCat = "all";
+    let searchText = "";
+    let unlockedKeys = {};
+
+    function resolveKeyForFile(filename) {
+      return KEY_SETUP.perFileKeys[filename] || KEY_SETUP.defaultKey;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 MB";
+      const units = ["B", "KB", "MB", "GB"];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
+    }
+
+    function getExt(name) {
+      const p = name.split(".");
+      return p.length > 1 ? p.pop().toLowerCase() : "file";
+    }
+
+    function cleanDisplayName(filename) {
+      return filename.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ");
+    }
+
+    function getInitials(filename) {
+      const clean = cleanDisplayName(filename).trim();
+      const words = clean.split(/\s+/);
+      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase() || "MS";
+    }
+
+    function hashColor(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return PALETTES[Math.abs(hash) % PALETTES.length];
+    }
+
+    function detectCategory(filename) {
+      const lower = filename.toLowerCase();
+      if (lower.includes("rom") || lower.includes("cloud") || lower.includes("system")) return "rom";
+      return "tool";
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function copyText(val) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast(`Đã sao chép: ${val}`));
+      } else {
+        showToast(`Key: ${val}`);
+      }
+    }
+
+    function startGoogleKeyFlow(scopeId, keyValue) {
+      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(KEY_SETUP.googlePrompt)}`;
+      window.open(searchUrl, "_blank", "noopener,noreferrer");
+
+      const panel = document.getElementById("key-panel");
+      if (!panel) return;
+      panel.classList.add("visible");
+      panel.innerHTML = `
+        <div class="key-step-text">Đã mở Google. Sau khi xem xong, bấm nút dưới để hiện key mở khóa ZIP:</div>
+        <button type="button" class="btn-confirm-key" onclick="confirmAndShowKey('${esc(scopeId)}', '${esc(keyValue)}')">
+          Xác nhận & Hiện Key
+        </button>
+      `;
+    }
+
+    function confirmAndShowKey(scopeId, keyValue) {
+      unlockedKeys[scopeId] = keyValue;
+      renderKeyResult(keyValue);
+    }
+
+    function renderKeyResult(keyValue) {
+      const panel = document.getElementById("key-panel");
+      if (!panel) return;
+      panel.classList.add("visible");
+      panel.innerHTML = `
+        <div class="key-step-text">Key giải nén file ZIP của bạn:</div>
+        <div class="key-reveal-row">
+          <span class="key-code-text">${esc(keyValue)}</span>
+          <button type="button" class="btn-copy-key" onclick="copyText('${esc(keyValue)}')">Sao chép</button>
+        </div>
+      `;
+    }
+
+    function renderGrid() {
+      const catalog = document.getElementById("catalog");
+      const sectionsHtml = [];
+
+      for (const rel of allReleases) {
+        const appFiles = (rel.assets || []).filter((asset) => {
+          const matchSearch = asset.name.toLowerCase().includes(searchText.toLowerCase());
+          const matchCat = currentCat === "all" || detectCategory(asset.name) === currentCat;
+          return matchSearch && matchCat;
+        });
+
+        if (!appFiles.length) continue;
+
+        const tilesHtml = appFiles
+          .map((asset) => {
+            const title = cleanDisplayName(asset.name);
+            const ext = getExt(asset.name);
+            const bg = hashColor(asset.name);
+            const initials = getInitials(asset.name);
+            const payload = encodeURIComponent(JSON.stringify({
+              name: asset.name,
+              title,
+              size: formatBytes(asset.size),
+              downloads: asset.download_count ?? 0,
+              url: asset.browser_download_url,
+              ext,
+              bg,
+              initials,
+              group: rel.name || rel.tag_name
+            }));
+
+            return `
+              <div class="app-tile" onclick="openAppDetail('${payload}')">
+                <div class="app-icon-box" style="background: ${bg};">
+                  <span class="app-icon-glyph">${esc(initials)}</span>
+                  <span class="app-icon-ext">${esc(ext)}</span>
+                </div>
+                <div class="app-name">${esc(title)}</div>
+                <div class="app-meta">${formatBytes(asset.size)}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        sectionsHtml.push(`
+          <section class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">${esc(rel.name || rel.tag_name)}</h2>
+              <span class="section-sub">${appFiles.length} mục</span>
+            </div>
+            <div class="app-grid">${tilesHtml}</div>
+          </section>
+        `);
+      }
+
+      if (!sectionsHtml.length) {
+        catalog.innerHTML = `<div class="empty-state">Không tìm thấy mục nào phù hợp.</div>`;
+        return;
+      }
+
+      catalog.innerHTML = sectionsHtml.join("");
+    }
+
+    function openAppDetail(encodedData) {
+      const item = JSON.parse(decodeURIComponent(encodedData));
+      const isArchive = ["zip", "rar", "7z"].includes(item.ext);
+      const fileKey = resolveKeyForFile(item.name);
+      const isUnlocked = Boolean(unlockedKeys[item.name]);
+
+      const sheetBody = document.getElementById("sheet-body");
+      sheetBody.innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-icon" style="background: ${item.bg};">${esc(item.initials)}</div>
+          <div>
+            <div class="sheet-title">${esc(item.title)}</div>
+            <div class="sheet-dev">MingStorage • ${esc(item.group)}</div>
+          </div>
+        </div>
+
+        <div class="sheet-stats">
+          <div><div class="stat-val">${esc(item.size)}</div><div class="stat-lbl">Dung lượng</div></div>
+          <div><div class="stat-val">${esc(item.ext.toUpperCase())}</div><div class="stat-lbl">Định dạng</div></div>
+          <div><div class="stat-val">${item.downloads}</div><div class="stat-lbl">Lượt tải</div></div>
+        </div>
+
+        <div class="sheet-actions">
+          <a class="btn-install" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+            Tải xuống (${esc(item.size)})
+          </a>
+
+          ${
+            isArchive
+              ? `<button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('${esc(item.name)}', '${esc(fileKey)}')">
+                  🔑 Lấy Key giải nén file ZIP
+                </button>`
+              : ""
+          }
+        </div>
+
+        <div class="key-panel ${isUnlocked && isArchive ? "visible" : ""}" id="key-panel"></div>
+      `;
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("detail-sheet").classList.add("open");
+
+      if (isUnlocked && isArchive) {
+        renderKeyResult(fileKey);
+      }
+    }
+
+    function openKeyModal() {
+      const isUnlocked = Boolean(unlockedKeys["__global__"]);
+      const sheetBody = document.getElementById("sheet-body");
+      sheetBody.innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-icon" style="background: linear-gradient(135deg, #d97706, #f59e0b);">🔑</div>
+          <div>
+            <div class="sheet-title">Lấy Key mở file ZIP tổng</div>
+            <div class="sheet-dev">MingStorage</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.86rem;color:var(--sub);margin:14px 0;">
+          Bấm nút bên dưới để chuyển hướng tìm kiếm trên Google, sau đó xác nhận để nhận key giải nén.
+        </p>
+
+        <div class="sheet-actions">
+          <button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('__global__', '${esc(KEY_SETUP.defaultKey)}')">
+            🔑 Mở Google & Lấy Key
+          </button>
+        </div>
+
+        <div class="key-panel ${isUnlocked ? "visible" : ""}" id="key-panel"></div>
+      `;
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("detail-sheet").classList.add("open");
+
+      if (isUnlocked) {
+        renderKeyResult(KEY_SETUP.defaultKey);
+      }
+    }
+
+    function closeSheet() {
+      document.getElementById("overlay").classList.remove("open");
+      document.getElementById("detail-sheet").classList.remove("open");
+    }
+
+    async function loadStore() {
+      const catalog = document.getElementById("catalog");
+      try {
+        const res = await fetch(_api, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allReleases = Array.isArray(data) ? data : [];
+        renderGrid();
+      } catch (err) {
+        catalog.innerHTML = `<div class="empty-state">Kho ứng dụng đang được cập nhật, vui lòng quay lại sau.</div>`;
+      }
+    }
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchText = e.target.value.trim();
+      renderGrid();
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        renderGrid();
+      });
+    });
+
+    loadStore();
+  </script>
+</body>
+</html>
