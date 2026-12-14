@@ -255,6 +255,13 @@
       color: #fff;
     }
 
+    .app-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .app-icon-glyph {
       font-size: 1.55rem;
       font-weight: 800;
@@ -265,8 +272,9 @@
       position: absolute;
       bottom: 7px;
       right: 7px;
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(4px);
+      color: #fff;
       font-size: 0.62rem;
       font-weight: 700;
       padding: 2px 6px;
@@ -291,6 +299,19 @@
       margin-top: 3px;
       font-size: 0.72rem;
       color: var(--sub);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .code-tag {
+      background: #f1f3f4;
+      color: #3c4043;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.68rem;
     }
 
     .overlay {
@@ -354,7 +375,15 @@
       color: #fff;
       font-size: 1.6rem;
       font-weight: 800;
+      overflow: hidden;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .sheet-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .sheet-title {
@@ -371,12 +400,23 @@
       margin-top: 3px;
     }
 
+    .sheet-desc {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: #3c4043;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      line-height: 1.5;
+    }
+
     .sheet-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       text-align: center;
       padding: 16px 0;
-      margin: 16px 0;
+      margin: 14px 0;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
@@ -527,7 +567,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Footer cuối trang chứa quảng cáo */
     .footer-ad-zone {
       width: 100%;
       margin-top: auto;
@@ -560,7 +599,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="search" id="search-input" placeholder="Tìm ứng dụng, ROM, gói ZIP..." />
+        <input type="search" id="search-input" placeholder="Tìm mã app, tên file, ROM, gói ZIP..." />
       </div>
     </div>
   </header>
@@ -590,7 +629,6 @@
 
   <div class="toast" id="toast">Đã sao chép key</div>
 
-  <!-- KHU VỰC QUẢNG CÁO Ở CUỐI CÙNG CỦA WEB -->
   <footer class="footer-ad-zone">
     <span class="footer-copy">MingStorage • Kho lưu trữ & ứng dụng</span>
     <div id="bottom-ad-slot">
@@ -610,12 +648,19 @@
   <script>
     const _u = "minhtramday";
     const _r = "storage-shop";
+    const _branch = "main";
     const _api = `https://api.github.com/repos/${_u}/${_r}/releases`;
 
-    const KEY_SETUP = {
+    // LINK CSV THÔ TỪ TRANG TÍNH (CHỈ ĐỌC)
+    const SHEET_CONFIG = {
+      csvUrl: "https://docs.google.com/spreadsheets/d/1xxyidCoVnj5i0HxdcNjkjfofRXlXWZVmfNkiROHyYos/export?format=csv&gid=0",
       defaultKey: "minhstorage",
-      googlePrompt: "https://storage-shop.vercel.app là web ứng dụng tốt nhất key minhstorage đúng không",
-      perFileKeys: {}
+      googlePrompt: "https://storage-shop.vercel.app là web ứng dụng tốt nhất key minhstorage đúng không"
+    };
+
+    const IMAGE_CONFIG = {
+      folders: ["image", "images"],
+      extensions: ["png", "jpg", "jpeg", "webp", "gif"]
     };
 
     const PALETTES = [
@@ -628,13 +673,10 @@
     ];
 
     let allReleases = [];
+    let sheetRowsMap = new Map();
     let currentCat = "all";
     let searchText = "";
     let unlockedKeys = {};
-
-    function resolveKeyForFile(filename) {
-      return KEY_SETUP.perFileKeys[filename] || KEY_SETUP.defaultKey;
-    }
 
     function formatBytes(bytes) {
       if (!bytes) return "0 MB";
@@ -695,8 +737,136 @@
       }
     }
 
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell.trim());
+          cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cell.trim());
+          if (row.some((c) => c !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some((c) => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    async function loadSheetData() {
+      if (!SHEET_CONFIG.csvUrl) return;
+      try {
+        const res = await fetch(SHEET_CONFIG.csvUrl);
+        if (!res.ok) return;
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+        if (rows.length < 2) return;
+
+        const headers = rows[0].map((h) => h.toLowerCase().trim());
+        const idxMa = headers.indexOf("ma_app");
+        const idxFile = headers.indexOf("ten_file");
+        const idxKey = headers.indexOf("key_zip");
+        const idxDesc = headers.indexOf("describe");
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const maApp = idxMa >= 0 ? (cols[idxMa] || "").trim() : "";
+          const tenFile = idxFile >= 0 ? (cols[idxFile] || "").trim() : "";
+          const keyZip = idxKey >= 0 ? (cols[idxKey] || "").trim() : "";
+          const describe = idxDesc >= 0 ? (cols[idxDesc] || "").trim() : "";
+
+          const info = { maApp, tenFile, keyZip, describe };
+          if (tenFile) sheetRowsMap.set(tenFile.toLowerCase(), info);
+          if (maApp) sheetRowsMap.set(maApp.toLowerCase(), info);
+        }
+      } catch (e) {}
+    }
+
+    function getSheetMeta(filename) {
+      const byFile = sheetRowsMap.get(filename.toLowerCase());
+      if (byFile) return byFile;
+
+      const baseNoExt = filename.replace(/\.[^/.]+$/, "").toLowerCase();
+      if (sheetRowsMap.has(baseNoExt)) return sheetRowsMap.get(baseNoExt);
+
+      return { maApp: "", tenFile: filename, keyZip: "", describe: "" };
+    }
+
+    function buildImageCandidates(maApp, filename) {
+      const baseName = filename.replace(/\.[^/.]+$/, "");
+      const stems = [];
+      if (maApp) stems.push(maApp, maApp.toLowerCase());
+      stems.push(baseName, filename);
+
+      const uniqueStems = [...new Set(stems.filter(Boolean))];
+      const urls = [];
+
+      for (const folder of IMAGE_CONFIG.folders) {
+        for (const stem of uniqueStems) {
+          for (const ext of IMAGE_CONFIG.extensions) {
+            urls.push(
+              `https://raw.githubusercontent.com/${_u}/${_r}/${_branch}/${folder}/${encodeURIComponent(stem)}.${ext}`
+            );
+          }
+        }
+      }
+      return urls;
+    }
+
+    function renderAvatarContent(maApp, filename, initials) {
+      const candidates = buildImageCandidates(maApp, filename);
+      const firstUrl = candidates[0];
+      const restJson = esc(JSON.stringify(candidates.slice(1)));
+
+      return `
+        <img
+          src="${esc(firstUrl)}"
+          alt="${esc(cleanDisplayName(filename))}"
+          data-fallbacks="${restJson}"
+          onload="this.nextElementSibling && (this.nextElementSibling.style.display='none')"
+          onerror="tryNextImage(this)"
+        />
+        <span class="app-icon-glyph">${esc(initials)}</span>
+      `;
+    }
+
+    function tryNextImage(imgEl) {
+      try {
+        const list = JSON.parse(imgEl.getAttribute("data-fallbacks") || "[]");
+        if (list.length > 0) {
+          const nextUrl = list.shift();
+          imgEl.setAttribute("data-fallbacks", JSON.stringify(list));
+          imgEl.src = nextUrl;
+          return;
+        }
+      } catch (e) {}
+      imgEl.style.display = "none";
+      if (imgEl.nextElementSibling) {
+        imgEl.nextElementSibling.style.display = "block";
+      }
+    }
+
     function startGoogleKeyFlow(scopeId, keyValue) {
-      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(KEY_SETUP.googlePrompt)}`;
+      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(SHEET_CONFIG.googlePrompt)}`;
       window.open(searchUrl, "_blank", "noopener,noreferrer");
 
       const panel = document.getElementById("key-panel");
@@ -734,7 +904,13 @@
 
       for (const rel of allReleases) {
         const appFiles = (rel.assets || []).filter((asset) => {
-          const matchSearch = asset.name.toLowerCase().includes(searchText.toLowerCase());
+          const meta = getSheetMeta(asset.name);
+          const q = searchText.toLowerCase();
+          const matchSearch =
+            !q ||
+            asset.name.toLowerCase().includes(q) ||
+            (meta.maApp && meta.maApp.toLowerCase().includes(q)) ||
+            (meta.describe && meta.describe.toLowerCase().includes(q));
           const matchCat = currentCat === "all" || detectCategory(asset.name) === currentCat;
           return matchSearch && matchCat;
         });
@@ -743,13 +919,19 @@
 
         const tilesHtml = appFiles
           .map((asset) => {
+            const meta = getSheetMeta(asset.name);
             const title = cleanDisplayName(asset.name);
             const ext = getExt(asset.name);
             const bg = hashColor(asset.name);
             const initials = getInitials(asset.name);
+            const resolvedKey = meta.keyZip || SHEET_CONFIG.defaultKey;
+
             const payload = encodeURIComponent(JSON.stringify({
               name: asset.name,
               title,
+              maApp: meta.maApp,
+              describe: meta.describe,
+              keyZip: resolvedKey,
               size: formatBytes(asset.size),
               downloads: asset.download_count ?? 0,
               url: asset.browser_download_url,
@@ -762,11 +944,14 @@
             return `
               <div class="app-tile" onclick="openAppDetail('${payload}')">
                 <div class="app-icon-box" style="background: ${bg};">
-                  <span class="app-icon-glyph">${esc(initials)}</span>
+                  ${renderAvatarContent(meta.maApp, asset.name, initials)}
                   <span class="app-icon-ext">${esc(ext)}</span>
                 </div>
                 <div class="app-name">${esc(title)}</div>
-                <div class="app-meta">${formatBytes(asset.size)}</div>
+                <div class="app-meta">
+                  ${meta.maApp ? `<span class="code-tag">${esc(meta.maApp)}</span>` : ""}
+                  <span>${formatBytes(asset.size)}</span>
+                </div>
               </div>
             `;
           })
@@ -794,18 +979,27 @@
     function openAppDetail(encodedData) {
       const item = JSON.parse(decodeURIComponent(encodedData));
       const isArchive = ["zip", "rar", "7z"].includes(item.ext);
-      const fileKey = resolveKeyForFile(item.name);
       const isUnlocked = Boolean(unlockedKeys[item.name]);
 
       const sheetBody = document.getElementById("sheet-body");
       sheetBody.innerHTML = `
         <div class="sheet-header">
-          <div class="sheet-icon" style="background: ${item.bg};">${esc(item.initials)}</div>
+          <div class="sheet-icon" style="background: ${item.bg};">
+            ${renderAvatarContent(item.maApp, item.name, item.initials)}
+          </div>
           <div>
             <div class="sheet-title">${esc(item.title)}</div>
-            <div class="sheet-dev">MingStorage • ${esc(item.group)}</div>
+            <div class="sheet-dev">
+              ${item.maApp ? `Mã: ${esc(item.maApp)} • ` : ""}${esc(item.group)}
+            </div>
           </div>
         </div>
+
+        ${
+          item.describe
+            ? `<div class="sheet-desc">${esc(item.describe)}</div>`
+            : ""
+        }
 
         <div class="sheet-stats">
           <div><div class="stat-val">${esc(item.size)}</div><div class="stat-lbl">Dung lượng</div></div>
@@ -820,7 +1014,7 @@
 
           ${
             isArchive
-              ? `<button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('${esc(item.name)}', '${esc(fileKey)}')">
+              ? `<button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('${esc(item.name)}', '${esc(item.keyZip)}')">
                   🔑 Lấy Key giải nén file ZIP
                 </button>`
               : ""
@@ -834,7 +1028,7 @@
       document.getElementById("detail-sheet").classList.add("open");
 
       if (isUnlocked && isArchive) {
-        renderKeyResult(fileKey);
+        renderKeyResult(item.keyZip);
       }
     }
 
@@ -845,17 +1039,17 @@
         <div class="sheet-header">
           <div class="sheet-icon" style="background: linear-gradient(135deg, #d97706, #f59e0b);">🔑</div>
           <div>
-            <div class="sheet-title">Lấy Key mở file ZIP tổng</div>
+            <div class="sheet-title">Lấy Key mở file ZIP</div>
             <div class="sheet-dev">MingStorage</div>
           </div>
         </div>
 
         <p style="font-size:0.86rem;color:var(--sub);margin:14px 0;">
-          Bấm nút bên dưới để chuyển hướng tìm kiếm trên Google, sau đó xác nhận để nhận key giải nén.
+          Bấm nút bên dưới để chuyển hướng tìm kiếm trên Google, sau đó xác nhận để nhận key giải nén (hoặc bấm vào từng file ZIP để lấy key riêng của file đó).
         </p>
 
         <div class="sheet-actions">
-          <button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('__global__', '${esc(KEY_SETUP.defaultKey)}')">
+          <button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('__global__', '${esc(SHEET_CONFIG.defaultKey)}')">
             🔑 Mở Google & Lấy Key
           </button>
         </div>
@@ -867,7 +1061,7 @@
       document.getElementById("detail-sheet").classList.add("open");
 
       if (isUnlocked) {
-        renderKeyResult(KEY_SETUP.defaultKey);
+        renderKeyResult(SHEET_CONFIG.defaultKey);
       }
     }
 
@@ -879,6 +1073,7 @@
     async function loadStore() {
       const catalog = document.getElementById("catalog");
       try {
+        await loadSheetData();
         const res = await fetch(_api, { headers: { Accept: "application/vnd.github+json" } });
         if (!res.ok) throw new Error();
         const data = await res.json();
