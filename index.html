@@ -19,6 +19,8 @@
       --play-green-soft: #e6f4ea;
       --key-amber: #b06000;
       --key-amber-bg: #fef7e0;
+      --guide-blue: #1a73e8;
+      --guide-blue-bg: #e8f0fe;
       --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.14);
     }
 
@@ -457,6 +459,23 @@
       background: var(--play-green-hover);
     }
 
+    .btn-guide {
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--guide-blue-bg);
+      color: var(--guide-blue);
+      border: 1px solid #c2d7fa;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
     .btn-get-key {
       width: 100%;
       height: 44px;
@@ -472,6 +491,45 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
+    }
+
+    .guide-panel {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      display: none;
+    }
+
+    .guide-panel.visible {
+      display: block;
+    }
+
+    .guide-video {
+      width: 100%;
+      max-height: 280px;
+      border-radius: 12px;
+      background: #000;
+      display: block;
+    }
+
+    .guide-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guide-ext-link {
+      color: var(--guide-blue);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.8rem;
     }
 
     .key-panel {
@@ -651,7 +709,6 @@
     const _branch = "main";
     const _api = `https://api.github.com/repos/${_u}/${_r}/releases`;
 
-    // LINK CSV THÔ TỪ TRANG TÍNH (CHỈ ĐỌC)
     const SHEET_CONFIG = {
       csvUrl: "https://docs.google.com/spreadsheets/d/1xxyidCoVnj5i0HxdcNjkjfofRXlXWZVmfNkiROHyYos/export?format=csv&gid=0",
       defaultKey: "minhstorage",
@@ -661,6 +718,11 @@
     const IMAGE_CONFIG = {
       folders: ["image", "images"],
       extensions: ["png", "jpg", "jpeg", "webp", "gif"]
+    };
+
+    // Thư mục chứa video hướng dẫn (<tên>.mp4) trên repo
+    const VIDEO_CONFIG = {
+      folders: ["video", "videos"]
     };
 
     const PALETTES = [
@@ -673,6 +735,7 @@
     ];
 
     let allReleases = [];
+    let releaseVideoMap = new Map();
     let sheetRowsMap = new Map();
     let currentCat = "all";
     let searchText = "";
@@ -865,6 +928,94 @@
       }
     }
 
+    // Tìm video .mp4 khớp với tên file hoặc ma_app (từ Releases hoặc thư mục video/ trên repo)
+    function buildVideoCandidates(maApp, filename) {
+      const baseName = filename.replace(/\.[^/.]+$/, "");
+      const candidateNames = [];
+      if (maApp) {
+        candidateNames.push(`${maApp}.mp4`, `${maApp.toLowerCase()}.mp4`);
+      }
+      candidateNames.push(`${baseName}.mp4`, `${filename}.mp4`);
+
+      const uniqueNames = [...new Set(candidateNames.filter(Boolean))];
+      const urls = [];
+
+      // 1. Ưu tiên file .mp4 có sẵn trong GitHub Releases (hỗ trợ cả video > 25MB)
+      for (const n of uniqueNames) {
+        const foundRelUrl = releaseVideoMap.get(n.toLowerCase());
+        if (foundRelUrl) urls.push(foundRelUrl);
+      }
+
+      // 2. Fallback sang thư mục video/ hoặc videos/ trên nhánh main
+      for (const folder of VIDEO_CONFIG.folders) {
+        for (const n of uniqueNames) {
+          urls.push(
+            `https://raw.githubusercontent.com/${_u}/${_r}/${_branch}/${folder}/${encodeURIComponent(n)}`
+          );
+        }
+      }
+
+      return [...new Set(urls)];
+    }
+
+    function toggleGuideVideo(encodedVideos, labelName) {
+      const panel = document.getElementById("guide-panel");
+      if (!panel) return;
+
+      if (panel.classList.contains("visible")) {
+        panel.classList.remove("visible");
+        panel.innerHTML = "";
+        return;
+      }
+
+      const list = JSON.parse(decodeURIComponent(encodedVideos));
+      if (!Array.isArray(list) || list.length === 0) {
+        panel.classList.add("visible");
+        panel.innerHTML = `<div class="guide-step-text" style="font-size:0.84rem;color:var(--sub);">Chưa tìm thấy video hướng dẫn (.mp4) cho mục này.</div>`;
+        return;
+      }
+
+      const firstVideo = list[0];
+      const restJson = esc(JSON.stringify(list.slice(1)));
+
+      panel.classList.add("visible");
+      panel.innerHTML = `
+        <video
+          id="guide-player"
+          class="guide-video"
+          controls
+          playsinline
+          preload="metadata"
+          src="${esc(firstVideo)}"
+          data-fallbacks="${restJson}"
+          onerror="tryNextVideo(this)"
+        ></video>
+        <div class="guide-note">
+          <span>Hướng dẫn: <b>${esc(labelName)}</b></span>
+          <a id="guide-open-tab" class="guide-ext-link" href="${esc(firstVideo)}" target="_blank" rel="noopener noreferrer">Mở video tab mới</a>
+        </div>
+      `;
+    }
+
+    function tryNextVideo(videoEl) {
+      try {
+        const list = JSON.parse(videoEl.getAttribute("data-fallbacks") || "[]");
+        if (list.length > 0) {
+          const nextUrl = list.shift();
+          videoEl.setAttribute("data-fallbacks", JSON.stringify(list));
+          videoEl.src = nextUrl;
+          const linkEl = document.getElementById("guide-open-tab");
+          if (linkEl) linkEl.href = nextUrl;
+          return;
+        }
+      } catch (e) {}
+
+      const panel = document.getElementById("guide-panel");
+      if (panel) {
+        panel.innerHTML = `<div style="font-size:0.84rem;color:var(--sub);padding:6px 2px;">Không tìm thấy file video .mp4 tương ứng trên kho lưu trữ.</div>`;
+      }
+    }
+
     function startGoogleKeyFlow(scopeId, keyValue) {
       const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(SHEET_CONFIG.googlePrompt)}`;
       window.open(searchUrl, "_blank", "noopener,noreferrer");
@@ -904,6 +1055,9 @@
 
       for (const rel of allReleases) {
         const appFiles = (rel.assets || []).filter((asset) => {
+          // Ẩn file .mp4 riêng lẻ khỏi lưới app chính (vì dùng làm video hướng dẫn)
+          if (getExt(asset.name) === "mp4") return false;
+
           const meta = getSheetMeta(asset.name);
           const q = searchText.toLowerCase();
           const matchSearch =
@@ -980,6 +1134,7 @@
       const item = JSON.parse(decodeURIComponent(encodedData));
       const isArchive = ["zip", "rar", "7z"].includes(item.ext);
       const isUnlocked = Boolean(unlockedKeys[item.name]);
+      const videoCandidates = encodeURIComponent(JSON.stringify(buildVideoCandidates(item.maApp, item.name)));
 
       const sheetBody = document.getElementById("sheet-body");
       sheetBody.innerHTML = `
@@ -1012,6 +1167,10 @@
             Tải xuống (${esc(item.size)})
           </a>
 
+          <button type="button" class="btn-guide" onclick="toggleGuideVideo('${videoCandidates}', '${esc(item.title)}')">
+            🎬 Xem hướng dẫn
+          </button>
+
           ${
             isArchive
               ? `<button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('${esc(item.name)}', '${esc(item.keyZip)}')">
@@ -1021,6 +1180,7 @@
           }
         </div>
 
+        <div class="guide-panel" id="guide-panel"></div>
         <div class="key-panel ${isUnlocked && isArchive ? "visible" : ""}" id="key-panel"></div>
       `;
 
@@ -1066,6 +1226,8 @@
     }
 
     function closeSheet() {
+      const vid = document.getElementById("guide-player");
+      if (vid && typeof vid.pause === "function") vid.pause();
       document.getElementById("overlay").classList.remove("open");
       document.getElementById("detail-sheet").classList.remove("open");
     }
@@ -1078,6 +1240,16 @@
         if (!res.ok) throw new Error();
         const data = await res.json();
         allReleases = Array.isArray(data) ? data : [];
+
+        releaseVideoMap.clear();
+        for (const rel of allReleases) {
+          for (const asset of rel.assets || []) {
+            if (getExt(asset.name) === "mp4") {
+              releaseVideoMap.set(asset.name.toLowerCase(), asset.browser_download_url);
+            }
+          }
+        }
+
         renderGrid();
       } catch (err) {
         catalog.innerHTML = `<div class="empty-state">Kho ứng dụng đang được cập nhật, vui lòng quay lại sau.</div>`;
