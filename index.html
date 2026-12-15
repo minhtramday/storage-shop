@@ -692,14 +692,14 @@
     <div id="bottom-ad-slot">
       <script>
         atOptions = {
-          'key' : '3db08302ddef9e7be199f7fed5e03a1a',
+          'key' : 'bfbcecbf0302d24181277e339ebbce81',
           'format' : 'iframe',
           'height' : 50,
           'width' : 320,
           'params' : {}
         };
       </script>
-      <script data-cfasync="false" src="https://bauval.org/22/3db08302ddef9e7be199f7fed5e03a1a"></script>
+      <script data-cfasync="false" src="https://bellnewyork.org/22/bfbcecbf0302d24181277e339ebbce81"></script>
     </div>
   </footer>
 
@@ -720,7 +720,6 @@
       extensions: ["png", "jpg", "jpeg", "webp", "gif"]
     };
 
-    // Thư mục chứa video hướng dẫn (<tên>.mp4) trên repo
     const VIDEO_CONFIG = {
       folders: ["video", "videos"]
     };
@@ -928,7 +927,6 @@
       }
     }
 
-    // Tìm video .mp4 khớp với tên file hoặc ma_app (từ Releases hoặc thư mục video/ trên repo)
     function buildVideoCandidates(maApp, filename) {
       const baseName = filename.replace(/\.[^/.]+$/, "");
       const candidateNames = [];
@@ -940,13 +938,11 @@
       const uniqueNames = [...new Set(candidateNames.filter(Boolean))];
       const urls = [];
 
-      // 1. Ưu tiên file .mp4 có sẵn trong GitHub Releases (hỗ trợ cả video > 25MB)
       for (const n of uniqueNames) {
         const foundRelUrl = releaseVideoMap.get(n.toLowerCase());
         if (foundRelUrl) urls.push(foundRelUrl);
       }
 
-      // 2. Fallback sang thư mục video/ hoặc videos/ trên nhánh main
       for (const folder of VIDEO_CONFIG.folders) {
         for (const n of uniqueNames) {
           urls.push(
@@ -971,7 +967,7 @@
       const list = JSON.parse(decodeURIComponent(encodedVideos));
       if (!Array.isArray(list) || list.length === 0) {
         panel.classList.add("visible");
-        panel.innerHTML = `<div class="guide-step-text" style="font-size:0.84rem;color:var(--sub);">Chưa tìm thấy video hướng dẫn (.mp4) cho mục này.</div>`;
+        panel.innerHTML = `<div style="font-size:0.84rem;color:var(--sub);">Chưa tìm thấy video hướng dẫn (.mp4) cho mục này.</div>`;
         return;
       }
 
@@ -1055,7 +1051,6 @@
 
       for (const rel of allReleases) {
         const appFiles = (rel.assets || []).filter((asset) => {
-          // Ẩn file .mp4 riêng lẻ khỏi lưới app chính (vì dùng làm video hướng dẫn)
           if (getExt(asset.name) === "mp4") return false;
 
           const meta = getSheetMeta(asset.name);
