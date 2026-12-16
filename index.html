@@ -15,6 +15,7 @@
   <style>
     :root {
       --bg: #ffffff;
+      --surface: #f8fafc;
       --card-hover: #f1f5f9;
       --ink: #1f1f1f;
       --sub: #5f6368;
@@ -30,7 +31,44 @@
       --discord-hover: #4752C4;
       --admin-purple: #6d28d9;
       --admin-purple-bg: #f3e8ff;
+      --hot-bg: linear-gradient(90deg, #ea580c, #e11d48);
       --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    body[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card-hover: #273549;
+      --ink: #f8fafc;
+      --sub: #94a3b8;
+      --line: #334155;
+      --play-green: #10b981;
+      --play-green-hover: #059669;
+      --play-green-soft: rgba(16, 185, 129, 0.16);
+      --key-amber: #fbbf24;
+      --key-amber-bg: rgba(245, 158, 11, 0.16);
+      --guide-blue: #60a5fa;
+      --guide-blue-bg: rgba(59, 130, 246, 0.16);
+      --admin-purple: #c084fc;
+      --admin-purple-bg: rgba(168, 85, 247, 0.18);
+    }
+
+    body[data-theme="cyber"] {
+      --bg: #090514;
+      --surface: #140b29;
+      --card-hover: #201140;
+      --ink: #f5f3ff;
+      --sub: #a78bfa;
+      --line: #2e1a5e;
+      --play-green: #06b6d4;
+      --play-green-hover: #0891b2;
+      --play-green-soft: rgba(6, 182, 212, 0.18);
+      --key-amber: #f472b6;
+      --key-amber-bg: rgba(236, 72, 153, 0.18);
+      --guide-blue: #38bdf8;
+      --guide-blue-bg: rgba(56, 189, 248, 0.18);
+      --admin-purple: #e879f9;
+      --admin-purple-bg: rgba(217, 70, 239, 0.18);
     }
 
     * {
@@ -48,6 +86,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background 0.22s ease, color 0.22s ease;
     }
 
     /* Header */
@@ -55,8 +94,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: var(--bg);
       border-bottom: 1px solid var(--line);
     }
 
@@ -89,7 +127,7 @@
       font-size: 1rem;
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
     .brand-logo img {
@@ -121,17 +159,13 @@
       flex: 1;
       display: flex;
       align-items: center;
-      background: #f1f3f4;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 999px;
       padding: 0 12px;
       height: 38px;
       transition: 0.15s ease;
       min-width: 0;
-    }
-
-    .search-pill:focus-within {
-      background: #fff;
-      box-shadow: 0 1px 6px rgba(32, 33, 36, 0.2);
     }
 
     .search-pill svg {
@@ -159,7 +193,7 @@
       height: 36px;
       padding: 0 11px;
       border-radius: 999px;
-      border: 1px solid #ddd6fe;
+      border: 1px solid var(--line);
       background: var(--admin-purple-bg);
       color: var(--admin-purple);
       font-family: inherit;
@@ -181,7 +215,7 @@
       padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--surface);
       color: var(--ink);
       font-family: inherit;
       font-size: 0.79rem;
@@ -189,11 +223,6 @@
       cursor: pointer;
       flex-shrink: 0;
       transition: 0.15s ease;
-    }
-
-    .auth-btn:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
     }
 
     .auth-avatar {
@@ -218,8 +247,8 @@
     }
 
     .trust-card {
-      background: linear-gradient(135deg, #f8fafc, #f0fdf4);
-      border: 1px solid #dcfce7;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 10px 14px;
       display: flex;
@@ -235,7 +264,7 @@
       gap: 12px;
       flex-wrap: wrap;
       font-size: 0.76rem;
-      color: #166534;
+      color: var(--ink);
       font-weight: 600;
     }
 
@@ -249,8 +278,8 @@
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--play-green);
-      background: #fff;
-      border: 1px solid #bbf7d0;
+      background: var(--bg);
+      border: 1px solid var(--line);
       padding: 4px 10px;
       border-radius: 8px;
       cursor: pointer;
@@ -266,7 +295,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -283,7 +312,7 @@
 
     .chip {
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--surface);
       color: var(--sub);
       font-family: inherit;
       font-size: 0.82rem;
@@ -300,13 +329,36 @@
       color: var(--play-green);
     }
 
+    .quick-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .key-shortcut-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: var(--key-amber-bg);
       color: var(--key-amber);
-      border: 1px solid #fde293;
+      border: 1px solid var(--line);
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 700;
@@ -314,7 +366,6 @@
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     /* Main Grid */
@@ -367,6 +418,7 @@
       padding: 6px;
       border-radius: 14px;
       cursor: pointer;
+      position: relative;
       transition: background 0.15s ease, transform 0.15s ease;
     }
 
@@ -376,6 +428,21 @@
 
     .app-tile:active {
       transform: scale(0.97);
+    }
+
+    .hot-ribbon {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      z-index: 2;
+      background: var(--hot-bg);
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+      letter-spacing: 0.02em;
     }
 
     .app-icon-box {
@@ -388,7 +455,7 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
       margin-bottom: 6px;
       color: #fff;
     }
@@ -410,7 +477,7 @@
       position: absolute;
       bottom: 5px;
       right: 5px;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(4px);
       color: #fff;
       font-size: 0.56rem;
@@ -444,8 +511,9 @@
     }
 
     .code-tag {
-      background: #f1f3f4;
-      color: #3c4043;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
       font-weight: 700;
       padding: 1px 5px;
       border-radius: 4px;
@@ -456,7 +524,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.52);
       z-index: 50;
       opacity: 0;
       pointer-events: none;
@@ -474,7 +542,9 @@
       right: 0;
       bottom: 0;
       z-index: 60;
-      background: #fff;
+      background: var(--bg);
+      color: var(--ink);
+      border-top: 1px solid var(--line);
       border-radius: 24px 24px 0 0;
       max-width: 680px;
       margin: 0 auto;
@@ -493,7 +563,7 @@
     .sheet-handle {
       width: 38px;
       height: 4px;
-      background: #dadce0;
+      background: var(--line);
       border-radius: 999px;
       margin: 0 auto 16px;
     }
@@ -515,7 +585,7 @@
       font-size: 1.5rem;
       font-weight: 800;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
     .sheet-icon img {
@@ -542,8 +612,8 @@
     .sheet-desc {
       margin-top: 12px;
       font-size: 0.86rem;
-      color: #3c4043;
-      background: #f8fafc;
+      color: var(--ink);
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 11px 13px;
@@ -602,7 +672,7 @@
       border-radius: 999px;
       background: var(--guide-blue-bg);
       color: var(--guide-blue);
-      border: 1px solid #c2d7fa;
+      border: 1px solid var(--line);
       font-family: inherit;
       font-size: 0.92rem;
       font-weight: 700;
@@ -619,7 +689,7 @@
       border-radius: 999px;
       background: var(--key-amber-bg);
       color: var(--key-amber);
-      border: 1px solid #fde293;
+      border: 1px solid var(--line);
       font-family: inherit;
       font-size: 0.92rem;
       font-weight: 700;
@@ -628,6 +698,40 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
+    }
+
+    /* Hiệu ứng Đập hộp / Giải mã */
+    .unpack-box {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .unpack-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--play-green);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .unpack-track {
+      width: 100%;
+      height: 8px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .unpack-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--play-green), #38bdf8);
+      border-radius: 999px;
+      transition: width 0.14s linear;
     }
 
     .gsi-wrap {
@@ -652,11 +756,6 @@
       justify-content: center;
       gap: 10px;
       cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn-oauth-discord:hover {
-      background: var(--discord-hover);
     }
 
     .btn-logout {
@@ -672,7 +771,6 @@
       cursor: pointer;
     }
 
-    /* Form & Admin UI */
     .form-group {
       display: flex;
       flex-direction: column;
@@ -689,13 +787,13 @@
     .form-select,
     .form-textarea {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--line);
       border-radius: 10px;
       padding: 10px 12px;
       font-family: inherit;
       font-size: 0.86rem;
       color: var(--ink);
-      background: #fff;
+      background: var(--surface);
       outline: none;
     }
 
@@ -712,7 +810,7 @@
     }
 
     .admin-kpi-card {
-      background: #f8fafc;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 10px;
@@ -737,28 +835,30 @@
       margin-bottom: 12px;
       border-bottom: 1px solid var(--line);
       padding-bottom: 8px;
+      overflow-x: auto;
     }
 
     .admin-tab {
       padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--surface);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--sub);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .admin-tab.active {
       background: var(--admin-purple-bg);
       color: var(--admin-purple);
-      border-color: #ddd6fe;
+      border-color: transparent;
     }
 
     .req-card {
-      background: #f8fafc;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 11px 12px;
@@ -824,16 +924,18 @@
       color: #b91c1c;
     }
 
-    .guide-panel {
+    .guide-panel,
+    .key-panel {
       margin-top: 14px;
-      background: #f8fafc;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 12px;
       display: none;
     }
 
-    .guide-panel.visible {
+    .guide-panel.visible,
+    .key-panel.visible {
       display: block;
     }
 
@@ -863,19 +965,6 @@
       font-size: 0.8rem;
     }
 
-    .key-panel {
-      margin-top: 14px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      display: none;
-    }
-
-    .key-panel.visible {
-      display: block;
-    }
-
     .key-step-text {
       font-size: 0.84rem;
       color: var(--sub);
@@ -900,8 +989,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #fff;
-      border: 1px dashed #cbd5e1;
+      background: var(--bg);
+      border: 1px dashed var(--line);
       border-radius: 12px;
       padding: 10px 12px;
     }
@@ -956,13 +1045,12 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Footer */
     .footer-pro {
       width: 100%;
       margin-top: auto;
       padding: 24px 16px 28px;
       border-top: 1px solid var(--line);
-      background: #f8fafc;
+      background: var(--surface);
     }
 
     .footer-inner {
@@ -1040,7 +1128,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="light">
 
   <header class="header">
     <div class="header-inner">
@@ -1098,10 +1186,17 @@
       <button class="chip active" data-code="__all__">Tất cả</button>
     </div>
 
-    <button class="key-shortcut-btn" onclick="openKeyModal()">
-      <span>🔑</span>
-      <span>Lấy Key ZIP</span>
-    </button>
+    <div class="quick-right">
+      <button type="button" class="theme-btn" id="theme-cycle-btn" onclick="cycleTheme()">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-label">Sáng</span>
+      </button>
+
+      <button class="key-shortcut-btn" onclick="openKeyModal()">
+        <span>🔑</span>
+        <span>Lấy Key ZIP</span>
+      </button>
+    </div>
   </div>
 
   <main class="main" id="catalog">
@@ -1169,9 +1264,8 @@
     const _branch = "main";
     const _api = `https://api.github.com/repos/${_u}/${_r}/releases`;
 
-    // Danh sách email được cấp quyền mở Trang Admin
     const ADMIN_EMAILS = [
-      "cl3321515@gmail.com"
+      "tsv3321515@gmail.com"
     ];
 
     const STORE_BRAND = {
@@ -1211,15 +1305,93 @@
       "linear-gradient(135deg, #db2777, #f43f5e)"
     ];
 
+    const THEMES = [
+      { id: "light", icon: "☀️", label: "Sáng" },
+      { id: "dark", icon: "🌙", label: "Tối" },
+      { id: "cyber", icon: "⚡", label: "Neon" }
+    ];
+
     let sbClient = null;
     let currentUser = null;
     let allReleases = [];
     let allApps = [];
+    let hotAppNames = new Set();
     let releaseVideoMap = new Map();
     let sheetRowsMap = new Map();
     let activeCode = "__all__";
     let searchText = "";
     let unlockedKeys = {};
+    let currentThemeIndex = 0;
+
+    function applyTheme(idx) {
+      currentThemeIndex = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+      const t = THEMES[currentThemeIndex];
+      document.body.setAttribute("data-theme", t.id);
+      const iconEl = document.getElementById("theme-icon");
+      const labelEl = document.getElementById("theme-label");
+      if (iconEl) iconEl.textContent = t.icon;
+      if (labelEl) labelEl.textContent = t.label;
+      try {
+        localStorage.setItem("kuzen_theme", t.id);
+      } catch (e) {}
+    }
+
+    function cycleTheme() {
+      applyTheme(currentThemeIndex + 1);
+      showToast(`Đã đổi nền: ${THEMES[currentThemeIndex].label}`);
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem("kuzen_theme");
+        const foundIdx = THEMES.findIndex((x) => x.id === saved);
+        if (foundIdx >= 0) {
+          applyTheme(foundIdx);
+          return;
+        }
+      } catch (e) {}
+      applyTheme(0);
+    }
+
+    /* Hiệu ứng Đập hộp / Giải mã */
+    function runUnpackEffect(titleText, onDone) {
+      const container = document.getElementById("unpack-area");
+      if (!container) {
+        onDone();
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="unpack-box">
+          <div class="unpack-label">
+            <span id="unpack-status">📦 Đang đập hộp & giải mã gói dữ liệu...</span>
+            <span id="unpack-pct">0%</span>
+          </div>
+          <div class="unpack-track">
+            <div class="unpack-fill" id="unpack-fill"></div>
+          </div>
+        </div>
+      `;
+
+      let pct = 0;
+      const fill = document.getElementById("unpack-fill");
+      const pctEl = document.getElementById("unpack-pct");
+      const statusEl = document.getElementById("unpack-status");
+
+      const timer = setInterval(() => {
+        pct += 25;
+        if (fill) fill.style.width = `${Math.min(pct, 100)}%`;
+        if (pctEl) pctEl.textContent = `${Math.min(pct, 100)}%`;
+        if (statusEl && pct === 50) statusEl.textContent = `🔓 Đang xác thực mã gói ${titleText}...`;
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(() => {
+            if (statusEl) statusEl.textContent = `✅ Đã giải mã hoàn tất`;
+            onDone();
+          }, 120);
+        }
+      }, 75);
+    }
 
     function isAdminUser() {
       if (!currentUser || !currentUser.email) return false;
@@ -1328,7 +1500,7 @@
             ? `<img class="auth-avatar" src="${esc(avatarUrl)}" alt="Avatar" />`
             : `<span class="auth-avatar">${esc(displayName.charAt(0).toUpperCase())}</span>`
         }
-        <span style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(displayName)}</span>
+        <span style="max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(displayName)}</span>
       `;
       btn.title = `Đã đăng nhập qua ${provider}`;
     }
@@ -1362,7 +1534,6 @@
       showToast("Đã đăng xuất tài khoản");
     }
 
-    /* TRANG ADMIN */
     async function openAdminModal(activeTab = "requests") {
       if (!isAdminUser()) {
         showToast("Bạn không có quyền truy cập trang Admin");
@@ -1603,7 +1774,7 @@
           <div class="sheet-actions" style="margin-top:16px;">
             ${
               isAdminUser()
-                ? `<button type="button" class="btn-guide" style="background:var(--admin-purple-bg);color:var(--admin-purple);border-color:#ddd6fe;" onclick="openAdminModal()">
+                ? `<button type="button" class="btn-guide" style="background:var(--admin-purple-bg);color:var(--admin-purple);border-color:var(--line);" onclick="openAdminModal()">
                     ⚙️ Mở Bảng Điều Khiển Admin
                   </button>`
                 : ""
@@ -1685,7 +1856,7 @@
               `
               : `
                 <div class="sheet-desc">
-                  Vui lòng <b>Đăng nhập bằng Google hoặc Discord</b> để gửi yêu cầu thêm ứng dụng hoặc báo link hỏng trực tiếp tới Admin (giúp chống spam và nhận phản hồi nhanh hơn).
+                  Vui lòng <b>Đăng nhập bằng Google hoặc Discord</b> để gửi yêu cầu thêm ứng dụng hoặc báo link hỏng trực tiếp tới Admin.
                 </div>
                 <div class="sheet-actions" style="margin-top:14px;">
                   <button type="button" class="btn-install" style="border:none;cursor:pointer;" onclick="openAuthModal()">
@@ -1705,8 +1876,8 @@
           title: "Giới thiệu & Cam kết Uy tín",
           sub: `${STORE_BRAND.name} Official Repository`,
           body: `
-            <b>1. Nguồn tệp tin minh bạch:</b> Toàn bộ gói cài đặt được lưu trữ trực tiếp trên GitHub Releases công khai của dự án, không chèn trình tải xuống trung gian độc hại.<br/><br/>
-            <b>2. Hướng dẫn rõ ràng:</b> Mỗi ứng dụng đều đi kèm video hướng dẫn trực tiếp ngay trong trang chi tiết để người dùng dễ dàng cài đặt.<br/><br/>
+            <b>1. Nguồn tệp tin minh bạch:</b> Toàn bộ gói cài đặt được lưu trữ trực tiếp trên GitHub Releases công khai của dự án.<br/><br/>
+            <b>2. Hướng dẫn rõ ràng:</b> Mỗi ứng dụng đều đi kèm video hướng dẫn trực tiếp ngay trong trang chi tiết.<br/><br/>
             <b>3. Bảo vệ gói nén:</b> Các gói ZIP có mật khẩu giải nén đều được cung cấp miễn phí qua hệ thống xác nhận mở khóa công khai.
           `
         },
@@ -1714,14 +1885,14 @@
           title: "Điều khoản sử dụng",
           sub: "Quy định dành cho người dùng",
           body: `
-            Người dùng tải xuống và sử dụng các công cụ, ROM hoặc môi trường ảo hóa trên ${STORE_BRAND.name} cho mục đích học tập, kiểm thử và trải nghiệm cá nhân. Vui lòng tuân thủ quy định của nhà phát hành ứng dụng gốc.
+            Người dùng tải xuống và sử dụng các công cụ, ROM hoặc môi trường ảo hóa trên ${STORE_BRAND.name} cho mục đích học tập, kiểm thử và trải nghiệm cá nhân.
           `
         },
         dmca: {
           title: "Chính sách Bản quyền & DMCA",
           sub: "Tôn trọng quyền sở hữu trí tuệ",
           body: `
-            ${STORE_BRAND.name} tôn trọng bản quyền của các nhà phát triển. Nếu bạn là chủ sở hữu hợp pháp của nội dung nào được liệt kê và muốn yêu cầu gỡ bỏ, vui lòng liên hệ qua trang GitHub chính thức của dự án để được xử lý trong vòng 24–48 giờ.
+            ${STORE_BRAND.name} tôn trọng bản quyền của các nhà phát triển. Liên hệ qua kho lưu trữ GitHub chính thức nếu cần hỗ trợ gỡ nội dung.
           `
         }
       };
@@ -2057,18 +2228,20 @@
     }
 
     function startGoogleKeyFlow(scopeId, keyValue) {
-      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(SHEET_CONFIG.googlePrompt)}`;
-      window.open(searchUrl, "_blank", "noopener,noreferrer");
+      runUnpackEffect("KEY-ZIP", () => {
+        const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(SHEET_CONFIG.googlePrompt)}`;
+        window.open(searchUrl, "_blank", "noopener,noreferrer");
 
-      const panel = document.getElementById("key-panel");
-      if (!panel) return;
-      panel.classList.add("visible");
-      panel.innerHTML = `
-        <div class="key-step-text">Đã mở Google. Sau khi xem xong, bấm nút dưới để hiện key mở khóa ZIP:</div>
-        <button type="button" class="btn-confirm-key" onclick="confirmAndShowKey('${esc(scopeId)}', '${esc(keyValue)}')">
-          Xác nhận & Hiện Key
-        </button>
-      `;
+        const panel = document.getElementById("key-panel");
+        if (!panel) return;
+        panel.classList.add("visible");
+        panel.innerHTML = `
+          <div class="key-step-text">Đã giải mã gói & mở Google. Bấm nút dưới để hiện key mở khóa ZIP:</div>
+          <button type="button" class="btn-confirm-key" onclick="confirmAndShowKey('${esc(scopeId)}', '${esc(keyValue)}')">
+            Xác nhận & Hiện Key
+          </button>
+        `;
+      });
     }
 
     function confirmAndShowKey(scopeId, keyValue) {
@@ -2120,8 +2293,10 @@
       const tilesHtml = filteredApps
         .map((item) => {
           const payload = encodeURIComponent(JSON.stringify(item));
+          const isHot = hotAppNames.has(item.name);
           return `
             <div class="app-tile" onclick="openAppDetail('${payload}')">
+              ${isHot ? `<span class="hot-ribbon">🔥 HOT NHẤT TUẦN</span>` : ""}
               <div class="app-icon-box" style="background: ${item.bg};">
                 ${renderAvatarContent(item.maApp, item.name, item.initials)}
                 <span class="app-icon-ext">${esc(item.ext)}</span>
@@ -2151,6 +2326,7 @@
       const item = JSON.parse(decodeURIComponent(encodedData));
       const isArchive = ["zip", "rar", "7z"].includes(item.ext);
       const isUnlocked = Boolean(unlockedKeys[item.name]);
+      const isHot = hotAppNames.has(item.name);
       const videoCandidates = encodeURIComponent(JSON.stringify(buildVideoCandidates(item.maApp, item.name)));
 
       const sheetBody = document.getElementById("sheet-body");
@@ -2160,12 +2336,14 @@
             ${renderAvatarContent(item.maApp, item.name, item.initials)}
           </div>
           <div>
-            <div class="sheet-title">${esc(item.title)}</div>
+            <div class="sheet-title">${esc(item.title)} ${isHot ? `<span class="hot-ribbon" style="position:static;margin-left:4px;vertical-align:middle;">🔥 HOT NHẤT TUẦN</span>` : ""}</div>
             <div class="sheet-dev">
               ${item.maApp ? `Mã: ${esc(item.maApp)} • ` : ""}${esc(item.group)}
             </div>
           </div>
         </div>
+
+        <div id="unpack-area"></div>
 
         ${
           item.describe
@@ -2179,7 +2357,7 @@
           <div><div class="stat-val">${item.downloads}</div><div class="stat-lbl">Lượt tải</div></div>
         </div>
 
-        <div class="sheet-actions">
+        <div class="sheet-actions" id="app-action-buttons">
           <a class="btn-install" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
             Tải xuống (${esc(item.size)})
           </a>
@@ -2204,6 +2382,12 @@
       document.getElementById("overlay").classList.add("open");
       document.getElementById("detail-sheet").classList.add("open");
 
+      const actionBox = document.getElementById("app-action-buttons");
+      if (actionBox) actionBox.style.opacity = "0.55";
+      runUnpackEffect(item.title, () => {
+        if (actionBox) actionBox.style.opacity = "1";
+      });
+
       if (isUnlocked && isArchive) {
         renderKeyResult(item.keyZip);
       }
@@ -2221,13 +2405,15 @@
           </div>
         </div>
 
+        <div id="unpack-area"></div>
+
         <p style="font-size:0.86rem;color:var(--sub);margin:14px 0;">
-          Bấm nút bên dưới để chuyển hướng tìm kiếm trên Google, sau đó xác nhận để nhận key giải nén (hoặc bấm vào từng file ZIP để lấy key riêng của file đó).
+          Bấm nút bên dưới để giải mã & mở tìm kiếm trên Google, sau đó xác nhận để nhận key giải nén.
         </p>
 
         <div class="sheet-actions">
           <button type="button" class="btn-get-key" onclick="startGoogleKeyFlow('__global__', '${esc(SHEET_CONFIG.defaultKey)}')">
-            🔑 Mở Google & Lấy Key
+            🔑 Giải mã & Lấy Key
           </button>
         </div>
 
@@ -2260,6 +2446,7 @@
         allReleases = Array.isArray(data) ? data : [];
 
         allApps = [];
+        hotAppNames.clear();
         releaseVideoMap.clear();
 
         for (const rel of allReleases) {
@@ -2288,6 +2475,16 @@
           }
         }
 
+        // Gắn nhãn HOT NHẤT TUẦN cho app có lượt tải cao nhất (hoặc top đầu nếu bằng nhau)
+        if (allApps.length > 0) {
+          const maxDl = Math.max(...allApps.map((a) => Number(a.downloads) || 0));
+          for (const a of allApps) {
+            if ((Number(a.downloads) || 0) === maxDl) {
+              hotAppNames.add(a.name);
+            }
+          }
+        }
+
         if (statBadge) {
           statBadge.textContent = `📦 ${allApps.length} ứng dụng đã kiểm duyệt`;
         }
@@ -2304,6 +2501,7 @@
       renderGrid();
     });
 
+    initTheme();
     initAuth();
     loadStore();
   </script>
