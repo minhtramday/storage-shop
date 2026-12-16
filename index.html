@@ -8,8 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Supabase SDK cho đăng nhập Google & Discord -->
+  <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Identity Services (Đăng nhập Google trực tiếp trên domain web) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -148,7 +150,6 @@
       outline: none;
     }
 
-    /* Nút tài khoản trên Header */
     .auth-btn {
       display: inline-flex;
       align-items: center;
@@ -606,33 +607,18 @@
       cursor: pointer;
     }
 
-    /* Nút OAuth Google & Discord */
-    .btn-oauth-google {
+    /* Container nút Google chính hãng */
+    .gsi-wrap {
       width: 100%;
-      height: 46px;
-      border-radius: 12px;
-      background: #fff;
-      color: #1f1f1f;
-      border: 1px solid #dadce0;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
+      min-height: 44px;
       display: flex;
-      align-items: center;
       justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn-oauth-google:hover {
-      background: #f8fafc;
     }
 
     .btn-oauth-discord {
       width: 100%;
-      height: 46px;
-      border-radius: 12px;
+      height: 44px;
+      border-radius: 8px;
       background: var(--discord);
       color: #fff;
       border: none;
@@ -796,7 +782,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Footer chuyên nghiệp & quảng cáo */
+    /* Footer */
     .footer-pro {
       width: 100%;
       margin-top: auto;
@@ -915,12 +901,11 @@
     </div>
   </header>
 
-  <!-- Thanh thông tin uy tín -->
   <div class="trust-strip">
     <div class="trust-card">
       <div class="trust-badges">
-        <span class="trust-badge-item">🛡️ Lưu trữ trực tuyến </span>
-        <span class="trust-badge-item">🎬 Video hướng dẫn sử dụng từng app</span>
+        <span class="trust-badge-item">🛡️ Lưu trữ trực tiếp GitHub Releases</span>
+        <span class="trust-badge-item">🎬 Video hướng dẫn từng app</span>
         <span class="trust-badge-item" id="stat-total-apps">📦 Đang đồng bộ kho...</span>
       </div>
       <button type="button" class="trust-info-link" onclick="openAboutModal('about')">
@@ -1013,6 +998,7 @@
     const AUTH_CONFIG = {
       supabaseUrl: "https://jdxewmstevrjjuxpeunt.supabase.co",
       supabaseAnonKey: "sb_publishable_SWAvuTjuZX3uAkfTj4_OsQ_muZUu1-N",
+      googleClientId: "478413945515-g8ju8ec7fin612voqrj6fe3o90m0qbga.apps.googleusercontent.com",
       discordInviteUrl: "https://discord.com"
     };
 
@@ -1073,6 +1059,50 @@
       }
     }
 
+    async function handleGoogleCredentialResponse(response) {
+      if (!sbClient || !response?.credential) {
+        showToast("Không nhận được mã xác thực từ Google");
+        return;
+      }
+
+      const { data, error } = await sbClient.auth.signInWithIdToken({
+        provider: "google",
+        token: response.credential
+      });
+
+      if (error) {
+        showToast("Lỗi đăng nhập Google: " + error.message);
+        return;
+      }
+
+      currentUser = data?.user || null;
+      updateHeaderAuthUI();
+      closeSheet();
+      showToast("Đăng nhập Google thành công!");
+    }
+
+    function renderGoogleDirectButton() {
+      const target = document.getElementById("google-gsi-btn");
+      if (!target) return;
+
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.initialize({
+          client_id: AUTH_CONFIG.googleClientId,
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.renderButton(target, {
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "rectangular",
+          width: Math.min(340, window.innerWidth - 64)
+        });
+      } else {
+        target.innerHTML = `<div style="font-size:0.8rem;color:var(--sub);">Đang tải nút đăng nhập Google...</div>`;
+        setTimeout(renderGoogleDirectButton, 400);
+      }
+    }
+
     function updateHeaderAuthUI() {
       const btn = document.getElementById("header-auth-btn");
       if (!btn) return;
@@ -1121,6 +1151,9 @@
     async function signOutUser() {
       if (sbClient) {
         await sbClient.auth.signOut();
+      }
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.disableAutoSelect();
       }
       currentUser = null;
       updateHeaderAuthUI();
@@ -1173,24 +1206,16 @@
             </div>
             <div>
               <div class="sheet-title">Đăng nhập ${esc(STORE_BRAND.name)}</div>
-              <div class="sheet-dev">Xác thực nhanh qua Google hoặc Discord</div>
+              <div class="sheet-dev">Xác thực trực tiếp trên ${esc(window.location.host || STORE_BRAND.name)}</div>
             </div>
           </div>
 
           <p style="font-size:0.86rem;color:var(--sub);margin:14px 0;">
-            Đăng nhập bằng tài khoản Google hoặc Discord để đồng bộ trạng thái thành viên và nhận hỗ trợ nhanh từ cộng đồng.
+            Đăng nhập bằng tài khoản Google hoặc Discord của bạn. Hệ thống không yêu cầu hay lưu trữ mật khẩu.
           </p>
 
           <div class="sheet-actions">
-            <button type="button" class="btn-oauth-google" onclick="signInWithProvider('google')">
-              <svg width="18" height="18" viewBox="0 0 24 24">
-                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
-              </svg>
-              <span>Tiếp tục với Google</span>
-            </button>
+            <div class="gsi-wrap" id="google-gsi-btn"></div>
 
             <button type="button" class="btn-oauth-discord" onclick="signInWithProvider('discord')">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -1200,6 +1225,7 @@
             </button>
           </div>
         `;
+        renderGoogleDirectButton();
       }
 
       document.getElementById("overlay").classList.add("open");
