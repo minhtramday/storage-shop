@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MingStorage — Kho Ứng Dụng & Tài Nguyên Xác Thực</title>
+  <title>Kuzen store — Kho Ứng Dụng & Tài Nguyên Xác Thực</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/minhtramday/storage-shop/main/image/kuzenstore.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -73,8 +74,8 @@
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(135deg, #01875f, #34a853);
       color: #fff;
@@ -82,6 +83,16 @@
       place-items: center;
       font-weight: 800;
       font-size: 1rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand-name-wrap {
@@ -874,9 +885,17 @@
   <header class="header">
     <div class="header-inner">
       <div class="brand" onclick="resetHome()">
-        <div class="brand-logo">M</div>
+        <div class="brand-logo">
+          <img
+            src="https://raw.githubusercontent.com/minhtramday/storage-shop/main/image/kuzenstore.png"
+            alt="Kuzen store"
+            onload="this.nextElementSibling.style.display='none'"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <span style="display:none;">K</span>
+        </div>
         <div class="brand-name-wrap">
-          <span class="brand-name">MingStorage</span>
+          <span class="brand-name">Kuzen store</span>
           <span class="brand-verified">✓ Kho lưu trữ xác thực</span>
         </div>
       </div>
@@ -937,7 +956,7 @@
     <div class="footer-inner">
       <div class="footer-grid">
         <div>
-          <div class="footer-col-title">MingStorage Official</div>
+          <div class="footer-col-title">Kuzen store Official</div>
           <p class="footer-text">
             Nền tảng lưu trữ và chia sẻ ứng dụng, giả lập, ROM và công cụ tối ưu cho thiết bị di động. Mọi tệp tin đều được lưu trữ công khai trên hạ tầng GitHub Releases với tốc độ cao và hướng dẫn cài đặt trực quan.
           </p>
@@ -946,7 +965,7 @@
         <div>
           <div class="footer-col-title">Thông tin & Pháp lý</div>
           <ul class="footer-links">
-            <li><button type="button" onclick="openAboutModal('about')">Giới thiệu MingStorage</button></li>
+            <li><button type="button" onclick="openAboutModal('about')">Giới thiệu Kuzen store</button></li>
             <li><button type="button" onclick="openAboutModal('terms')">Điều khoản sử dụng</button></li>
             <li><button type="button" onclick="openAboutModal('dmca')">Bản quyền & DMCA</button></li>
           </ul>
@@ -963,7 +982,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span class="footer-copy">© 2026 MingStorage • Bảo lưu mọi quyền • An toàn & Minh bạch</span>
+        <span class="footer-copy">© 2026 Kuzen store • Bảo lưu mọi quyền • An toàn & Minh bạch</span>
         <div id="bottom-ad-slot">
           <script>
             atOptions = {
@@ -985,6 +1004,11 @@
     const _r = "storage-shop";
     const _branch = "main";
     const _api = `https://api.github.com/repos/${_u}/${_r}/releases`;
+
+    const STORE_BRAND = {
+      name: "Kuzen store",
+      avatarUrl: "https://raw.githubusercontent.com/minhtramday/storage-shop/main/image/kuzenstore.png"
+    };
 
     const AUTH_CONFIG = {
       supabaseUrl: "https://jdxewmstevrjjuxpeunt.supabase.co",
@@ -1110,7 +1134,7 @@
       if (currentUser) {
         const meta = currentUser.user_metadata || {};
         const displayName =
-          meta.full_name || meta.name || meta.user_name || "Thành viên MingStorage";
+          meta.full_name || meta.name || meta.user_name || `Thành viên ${STORE_BRAND.name}`;
         const email = currentUser.email || "Tài khoản liên kết";
         const provider = (currentUser.app_metadata?.provider || "OAuth").toUpperCase();
         const avatarUrl = meta.avatar_url || meta.picture || "";
@@ -1132,7 +1156,7 @@
 
           <div class="sheet-desc">
             <b>Email / ID:</b> ${esc(email)}<br/>
-            <b>Trạng thái:</b> Thành viên đã xác thực trên MingStorage.
+            <b>Trạng thái:</b> Thành viên đã xác thực trên ${esc(STORE_BRAND.name)}.
           </div>
 
           <div class="sheet-actions" style="margin-top:16px;">
@@ -1144,9 +1168,11 @@
       } else {
         sheetBody.innerHTML = `
           <div class="sheet-header">
-            <div class="sheet-icon" style="background: linear-gradient(135deg, #1a73e8, #5865F2);">👤</div>
+            <div class="sheet-icon" style="background: linear-gradient(135deg, #1a73e8, #5865F2);">
+              <img src="${esc(STORE_BRAND.avatarUrl)}" alt="${esc(STORE_BRAND.name)}" onerror="this.style.display='none'" />
+            </div>
             <div>
-              <div class="sheet-title">Đăng nhập MingStorage</div>
+              <div class="sheet-title">Đăng nhập ${esc(STORE_BRAND.name)}</div>
               <div class="sheet-dev">Xác thực nhanh qua Google hoặc Discord</div>
             </div>
           </div>
@@ -1184,7 +1210,7 @@
       const contentMap = {
         about: {
           title: "Giới thiệu & Cam kết Uy tín",
-          sub: "MingStorage Official Repository",
+          sub: `${STORE_BRAND.name} Official Repository`,
           body: `
             <b>1. Nguồn tệp tin minh bạch:</b> Toàn bộ gói cài đặt được lưu trữ trực tiếp trên GitHub Releases công khai của dự án, không chèn trình tải xuống trung gian độc hại.<br/><br/>
             <b>2. Hướng dẫn rõ ràng:</b> Mỗi ứng dụng đều đi kèm video hướng dẫn trực tiếp ngay trong trang chi tiết để người dùng dễ dàng cài đặt.<br/><br/>
@@ -1195,14 +1221,14 @@
           title: "Điều khoản sử dụng",
           sub: "Quy định dành cho người dùng",
           body: `
-            Người dùng tải xuống và sử dụng các công cụ, ROM hoặc môi trường ảo hóa trên MingStorage cho mục đích học tập, kiểm thử và trải nghiệm cá nhân. Vui lòng tuân thủ quy định của nhà phát hành ứng dụng gốc.
+            Người dùng tải xuống và sử dụng các công cụ, ROM hoặc môi trường ảo hóa trên ${STORE_BRAND.name} cho mục đích học tập, kiểm thử và trải nghiệm cá nhân. Vui lòng tuân thủ quy định của nhà phát hành ứng dụng gốc.
           `
         },
         dmca: {
           title: "Chính sách Bản quyền & DMCA",
           sub: "Tôn trọng quyền sở hữu trí tuệ",
           body: `
-            MingStorage tôn trọng bản quyền của các nhà phát triển. Nếu bạn là chủ sở hữu hợp pháp của nội dung nào được liệt kê và muốn yêu cầu gỡ bỏ, vui lòng liên hệ qua trang GitHub chính thức của dự án để được xử lý trong vòng 24–48 giờ.
+            ${STORE_BRAND.name} tôn trọng bản quyền của các nhà phát triển. Nếu bạn là chủ sở hữu hợp pháp của nội dung nào được liệt kê và muốn yêu cầu gỡ bỏ, vui lòng liên hệ qua trang GitHub chính thức của dự án để được xử lý trong vòng 24–48 giờ.
           `
         },
         support: {
@@ -1218,7 +1244,9 @@
       const sheetBody = document.getElementById("sheet-body");
       sheetBody.innerHTML = `
         <div class="sheet-header">
-          <div class="sheet-icon" style="background: linear-gradient(135deg, #01875f, #34a853);">🛡️</div>
+          <div class="sheet-icon" style="background: linear-gradient(135deg, #01875f, #34a853);">
+            <img src="${esc(STORE_BRAND.avatarUrl)}" alt="${esc(STORE_BRAND.name)}" onerror="this.style.display='none'" />
+          </div>
           <div>
             <div class="sheet-title">${esc(info.title)}</div>
             <div class="sheet-dev">${esc(info.sub)}</div>
@@ -1260,7 +1288,7 @@
       const clean = cleanDisplayName(filename).trim();
       const words = clean.split(/\s+/);
       if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-      return clean.slice(0, 2).toUpperCase() || "MS";
+      return clean.slice(0, 2).toUpperCase() || "KS";
     }
 
     function hashColor(str) {
@@ -1704,7 +1732,7 @@
           <div class="sheet-icon" style="background: linear-gradient(135deg, #d97706, #f59e0b);">🔑</div>
           <div>
             <div class="sheet-title">Lấy Key mở file ZIP</div>
-            <div class="sheet-dev">MingStorage</div>
+            <div class="sheet-dev">${esc(STORE_BRAND.name)}</div>
           </div>
         </div>
 
