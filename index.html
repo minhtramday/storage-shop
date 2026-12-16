@@ -206,7 +206,7 @@
       color: var(--sub);
     }
 
-    /* Hàng ngang 4 app rồi xuống dòng */
+    /* Luôn xếp 4 app trên 1 hàng ngang rồi tự xuống dòng */
     .app-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -728,6 +728,7 @@
     ];
 
     let allReleases = [];
+    let allApps = [];
     let releaseVideoMap = new Map();
     let sheetRowsMap = new Map();
     let activeCode = "__all__";
@@ -869,14 +870,10 @@
       if (!container) return;
 
       const codes = new Map();
-      for (const rel of allReleases) {
-        for (const asset of rel.assets || []) {
-          if (getExt(asset.name) === "mp4") continue;
-          const meta = getSheetMeta(asset.name);
-          if (meta.maApp) {
-            const key = meta.maApp.toLowerCase();
-            if (!codes.has(key)) codes.set(key, meta.maApp);
-          }
+      for (const item of allApps) {
+        if (item.maApp) {
+          const key = item.maApp.toLowerCase();
+          if (!codes.has(key)) codes.set(key, item.maApp);
         }
       }
 
@@ -1076,86 +1073,60 @@
 
     function renderGrid() {
       const catalog = document.getElementById("catalog");
-      const sectionsHtml = [];
 
-      for (const rel of allReleases) {
-        const appFiles = (rel.assets || []).filter((asset) => {
-          if (getExt(asset.name) === "mp4") return false;
+      const filteredApps = allApps.filter((item) => {
+        const q = searchText.toLowerCase();
+        const matchSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          (item.maApp && item.maApp.toLowerCase().includes(q)) ||
+          (item.describe && item.describe.toLowerCase().includes(q));
 
-          const meta = getSheetMeta(asset.name);
-          const q = searchText.toLowerCase();
-          const matchSearch =
-            !q ||
-            asset.name.toLowerCase().includes(q) ||
-            (meta.maApp && meta.maApp.toLowerCase().includes(q)) ||
-            (meta.describe && meta.describe.toLowerCase().includes(q));
+        const matchCode =
+          activeCode === "__all__" ||
+          (item.maApp && item.maApp.toLowerCase() === activeCode);
 
-          const matchCode =
-            activeCode === "__all__" ||
-            (meta.maApp && meta.maApp.toLowerCase() === activeCode);
+        return matchSearch && matchCode;
+      });
 
-          return matchSearch && matchCode;
-        });
-
-        if (!appFiles.length) continue;
-
-        const tilesHtml = appFiles
-          .map((asset) => {
-            const meta = getSheetMeta(asset.name);
-            const title = cleanDisplayName(asset.name);
-            const ext = getExt(asset.name);
-            const bg = hashColor(asset.name);
-            const initials = getInitials(asset.name);
-            const resolvedKey = meta.keyZip || SHEET_CONFIG.defaultKey;
-
-            const payload = encodeURIComponent(JSON.stringify({
-              name: asset.name,
-              title,
-              maApp: meta.maApp,
-              describe: meta.describe,
-              keyZip: resolvedKey,
-              size: formatBytes(asset.size),
-              downloads: asset.download_count ?? 0,
-              url: asset.browser_download_url,
-              ext,
-              bg,
-              initials,
-              group: rel.name || rel.tag_name
-            }));
-
-            return `
-              <div class="app-tile" onclick="openAppDetail('${payload}')">
-                <div class="app-icon-box" style="background: ${bg};">
-                  ${renderAvatarContent(meta.maApp, asset.name, initials)}
-                  <span class="app-icon-ext">${esc(ext)}</span>
-                </div>
-                <div class="app-name">${esc(title)}</div>
-                <div class="app-meta">
-                  ${meta.maApp ? `<span class="code-tag">${esc(meta.maApp)}</span>` : ""}
-                  <span>${formatBytes(asset.size)}</span>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-
-        sectionsHtml.push(`
-          <section class="section-block">
-            <div class="section-head">
-              <h2 class="section-title">${esc(rel.name || rel.tag_name)}</h2>
-              <span class="section-sub">${appFiles.length} mục</span>
-            </div>
-            <div class="app-grid">${tilesHtml}</div>
-          </section>
-        `);
-      }
-
-      if (!sectionsHtml.length) {
+      if (!filteredApps.length) {
         catalog.innerHTML = `<div class="empty-state">Không tìm thấy mục nào phù hợp.</div>`;
         return;
       }
 
-      catalog.innerHTML = sectionsHtml.join("");
+      const headingLabel =
+        activeCode === "__all__"
+          ? "Danh sách ứng dụng"
+          : `Mã: ${activeCode.charAt(0).toUpperCase() + activeCode.slice(1)}`;
+
+      const tilesHtml = filteredApps
+        .map((item) => {
+          const payload = encodeURIComponent(JSON.stringify(item));
+          return `
+            <div class="app-tile" onclick="openAppDetail('${payload}')">
+              <div class="app-icon-box" style="background: ${item.bg};">
+                ${renderAvatarContent(item.maApp, item.name, item.initials)}
+                <span class="app-icon-ext">${esc(item.ext)}</span>
+              </div>
+              <div class="app-name">${esc(item.title)}</div>
+              <div class="app-meta">
+                ${item.maApp ? `<span class="code-tag">${esc(item.maApp)}</span>` : ""}
+                <span>${esc(item.size)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      catalog.innerHTML = `
+        <section class="section-block">
+          <div class="section-head">
+            <h2 class="section-title">${esc(headingLabel)}</h2>
+            <span class="section-sub">${filteredApps.length} mục</span>
+          </div>
+          <div class="app-grid">${tilesHtml}</div>
+        </section>
+      `;
     }
 
     function openAppDetail(encodedData) {
@@ -1269,12 +1240,32 @@
         const data = await res.json();
         allReleases = Array.isArray(data) ? data : [];
 
+        allApps = [];
         releaseVideoMap.clear();
+
         for (const rel of allReleases) {
           for (const asset of rel.assets || []) {
             if (getExt(asset.name) === "mp4") {
               releaseVideoMap.set(asset.name.toLowerCase(), asset.browser_download_url);
+              continue;
             }
+
+            const meta = getSheetMeta(asset.name);
+            const ext = getExt(asset.name);
+            allApps.push({
+              name: asset.name,
+              title: cleanDisplayName(asset.name),
+              maApp: meta.maApp,
+              describe: meta.describe,
+              keyZip: meta.keyZip || SHEET_CONFIG.defaultKey,
+              size: formatBytes(asset.size),
+              downloads: asset.download_count ?? 0,
+              url: asset.browser_download_url,
+              ext,
+              bg: hashColor(asset.name),
+              initials: getInitials(asset.name),
+              group: rel.name || rel.tag_name
+            });
           }
         }
 
