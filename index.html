@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Google Identity Services (Đăng nhập Google trực tiếp trên domain web) -->
+  <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -28,6 +28,8 @@
       --guide-blue-bg: #e8f0fe;
       --discord: #5865F2;
       --discord-hover: #4752C4;
+      --admin-purple: #6d28d9;
+      --admin-purple-bg: #f3e8ff;
       --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.14);
     }
 
@@ -64,7 +66,7 @@
       padding: 10px 16px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
@@ -104,13 +106,13 @@
 
     .brand-name {
       font-weight: 800;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
 
     .brand-verified {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: var(--play-green);
       font-weight: 700;
     }
@@ -145,9 +147,30 @@
       background: transparent;
       padding-left: 8px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--ink);
       outline: none;
+    }
+
+    .admin-header-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #ddd6fe;
+      background: var(--admin-purple-bg);
+      color: var(--admin-purple);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .admin-header-btn.visible {
+      display: inline-flex;
     }
 
     .auth-btn {
@@ -155,13 +178,13 @@
       align-items: center;
       gap: 7px;
       height: 36px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: #fff;
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
@@ -453,13 +476,13 @@
       z-index: 60;
       background: #fff;
       border-radius: 24px 24px 0 0;
-      max-width: 640px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 14px 20px 28px;
       box-shadow: var(--shadow-sheet);
       transform: translateY(100%);
       transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
 
@@ -482,14 +505,14 @@
     }
 
     .sheet-icon {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 18px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
       color: #fff;
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       font-weight: 800;
       overflow: hidden;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -503,7 +526,7 @@
     }
 
     .sheet-title {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 700;
       word-break: break-word;
       line-height: 1.3;
@@ -607,7 +630,6 @@
       cursor: pointer;
     }
 
-    /* Container nút Google chính hãng */
     .gsi-wrap {
       width: 100%;
       min-height: 44px;
@@ -648,6 +670,158 @@
       font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* Form & Admin UI */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+
+    .form-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .admin-kpi-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .admin-kpi-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--admin-purple);
+    }
+
+    .admin-kpi-lbl {
+      font-size: 0.72rem;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+
+    .admin-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+    }
+
+    .admin-tab.active {
+      background: var(--admin-purple-bg);
+      color: var(--admin-purple);
+      border-color: #ddd6fe;
+    }
+
+    .req-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .req-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .req-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .req-badge.pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .req-badge.done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .req-body {
+      font-size: 0.85rem;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .req-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-mini {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-mini.done {
+      background: var(--play-green-soft);
+      color: var(--play-green);
+    }
+
+    .btn-mini.del {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .guide-panel {
@@ -894,6 +1068,11 @@
         <input type="search" id="search-input" placeholder="Tìm mã app, tên file, ROM..." />
       </div>
 
+      <button type="button" class="admin-header-btn" id="header-admin-btn" onclick="openAdminModal()">
+        <span>⚙️</span>
+        <span>Admin</span>
+      </button>
+
       <button type="button" class="auth-btn" id="header-auth-btn" onclick="openAuthModal()">
         <span>👤</span>
         <span>Đăng nhập</span>
@@ -908,8 +1087,8 @@
         <span class="trust-badge-item">🎬 Video hướng dẫn từng app</span>
         <span class="trust-badge-item" id="stat-total-apps">📦 Đang đồng bộ kho...</span>
       </div>
-      <button type="button" class="trust-info-link" onclick="openAboutModal('about')">
-        Cam kết & Chính sách
+      <button type="button" class="trust-info-link" onclick="openAboutModal('support')">
+        Gửi yêu cầu / Báo lỗi
       </button>
     </div>
   </div>
@@ -990,6 +1169,11 @@
     const _branch = "main";
     const _api = `https://api.github.com/repos/${_u}/${_r}/releases`;
 
+    // Danh sách email được cấp quyền mở Trang Admin
+    const ADMIN_EMAILS = [
+      "cl3321515@gmail.com"
+    ];
+
     const STORE_BRAND = {
       name: "Kuzen store",
       avatarUrl: "https://raw.githubusercontent.com/minhtramday/storage-shop/main/image/kuzenstore.png"
@@ -1004,6 +1188,7 @@
 
     const SHEET_CONFIG = {
       csvUrl: "https://docs.google.com/spreadsheets/d/1xxyidCoVnj5i0HxdcNjkjfofRXlXWZVmfNkiROHyYos/export?format=csv&gid=0",
+      sheetEditUrl: "https://docs.google.com/spreadsheets/d/1xxyidCoVnj5i0HxdcNjkjfofRXlXWZVmfNkiROHyYos/edit",
       defaultKey: "minhstorage",
       googlePrompt: "https://storage-shop.vercel.app là web ứng dụng tốt nhất key minhstorage đúng không"
     };
@@ -1035,6 +1220,13 @@
     let activeCode = "__all__";
     let searchText = "";
     let unlockedKeys = {};
+
+    function isAdminUser() {
+      if (!currentUser || !currentUser.email) return false;
+      return ADMIN_EMAILS.map((e) => e.toLowerCase().trim()).includes(
+        currentUser.email.toLowerCase().trim()
+      );
+    }
 
     function initAuth() {
       if (
@@ -1105,7 +1297,16 @@
 
     function updateHeaderAuthUI() {
       const btn = document.getElementById("header-auth-btn");
+      const adminBtn = document.getElementById("header-admin-btn");
       if (!btn) return;
+
+      if (adminBtn) {
+        if (isAdminUser()) {
+          adminBtn.classList.add("visible");
+        } else {
+          adminBtn.classList.remove("visible");
+        }
+      }
 
       if (!currentUser) {
         btn.innerHTML = `<span>👤</span><span>Đăng nhập</span>`;
@@ -1127,7 +1328,7 @@
             ? `<img class="auth-avatar" src="${esc(avatarUrl)}" alt="Avatar" />`
             : `<span class="auth-avatar">${esc(displayName.charAt(0).toUpperCase())}</span>`
         }
-        <span style="max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(displayName)}</span>
+        <span style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(displayName)}</span>
       `;
       btn.title = `Đã đăng nhập qua ${provider}`;
     }
@@ -1161,6 +1362,213 @@
       showToast("Đã đăng xuất tài khoản");
     }
 
+    /* TRANG ADMIN */
+    async function openAdminModal(activeTab = "requests") {
+      if (!isAdminUser()) {
+        showToast("Bạn không có quyền truy cập trang Admin");
+        return;
+      }
+
+      const totalDownloads = allApps.reduce((sum, a) => sum + (Number(a.downloads) || 0), 0);
+      const sheetBody = document.getElementById("sheet-body");
+
+      sheetBody.innerHTML = `
+        <div class="sheet-header">
+          <div class="sheet-icon" style="background: linear-gradient(135deg, #6d28d9, #9333ea);">⚙️</div>
+          <div>
+            <div class="sheet-title">Bảng Điều Khiển Admin</div>
+            <div class="sheet-dev" style="color:var(--admin-purple);">Quản trị viên: ${esc(currentUser.email)}</div>
+          </div>
+        </div>
+
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-num">${allApps.length}</div>
+            <div class="admin-kpi-lbl">Ứng dụng</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-num">${totalDownloads.toLocaleString("vi-VN")}</div>
+            <div class="admin-kpi-lbl">Tổng lượt tải</div>
+          </div>
+          <div class="admin-kpi-card">
+            <div class="admin-kpi-num" id="admin-req-count">...</div>
+            <div class="admin-kpi-lbl">Yêu cầu chờ</div>
+          </div>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab ${activeTab === "requests" ? "active" : ""}" onclick="openAdminModal('requests')">
+            📩 Yêu cầu & Báo lỗi
+          </button>
+          <button type="button" class="admin-tab ${activeTab === "apps" ? "active" : ""}" onclick="openAdminModal('apps')">
+            📦 Thống kê File
+          </button>
+          <button type="button" class="admin-tab ${activeTab === "links" ? "active" : ""}" onclick="openAdminModal('links')">
+            🔗 Quản lý nhanh
+          </button>
+        </div>
+
+        <div id="admin-tab-content">
+          <div class="empty-state" style="padding:20px;">Đang tải dữ liệu quản trị...</div>
+        </div>
+      `;
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("detail-sheet").classList.add("open");
+
+      await renderAdminTabContent(activeTab);
+    }
+
+    async function renderAdminTabContent(tab) {
+      const box = document.getElementById("admin-tab-content");
+      const countEl = document.getElementById("admin-req-count");
+      if (!box) return;
+
+      let requests = [];
+      if (sbClient) {
+        const { data, error } = await sbClient
+          .from("store_requests")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          requests = data;
+        } else if (error) {
+          box.innerHTML = `<div class="sheet-desc">Chưa tạo bảng <b>store_requests</b> trên Supabase hoặc thiếu quyền RLS.<br/><small>${esc(error.message)}</small></div>`;
+          if (countEl) countEl.textContent = "0";
+          return;
+        }
+      }
+
+      const pendingCount = requests.filter((r) => r.status !== "done").length;
+      if (countEl) countEl.textContent = String(pendingCount);
+
+      if (tab === "requests") {
+        if (!requests.length) {
+          box.innerHTML = `<div class="empty-state" style="padding:24px;">Chưa có yêu cầu hoặc báo lỗi nào từ người dùng.</div>`;
+          return;
+        }
+
+        box.innerHTML = requests
+          .map((r) => {
+            const isDone = r.status === "done";
+            const typeLabel = r.request_type === "report_bug" ? "🐞 Báo lỗi" : "✨ Yêu cầu app";
+            const dateStr = new Date(r.created_at).toLocaleString("vi-VN");
+            return `
+              <div class="req-card">
+                <div class="req-top">
+                  <span><b>${typeLabel}</b> • ${esc(r.user_name || r.user_email)}</span>
+                  <span class="req-badge ${isDone ? "done" : "pending"}">${isDone ? "Đã xong" : "Chờ xử lý"}</span>
+                </div>
+                <div class="req-body">${esc(r.content)}</div>
+                <div style="font-size:0.7rem;color:var(--sub);">${esc(r.user_email)} • ${esc(dateStr)}</div>
+                <div class="req-actions">
+                  ${
+                    !isDone
+                      ? `<button type="button" class="btn-mini done" onclick="markRequestDone('${esc(r.id)}')">✓ Đánh dấu đã xong</button>`
+                      : ""
+                  }
+                  <button type="button" class="btn-mini del" onclick="deleteRequest('${esc(r.id)}')">🗑 Xóa</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } else if (tab === "apps") {
+        const sorted = [...allApps].sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+        box.innerHTML = sorted
+          .map(
+            (a) => `
+            <div class="req-card" style="flex-direction:row;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:0.84rem;font-weight:700;">${esc(a.title)}</div>
+                <div style="font-size:0.72rem;color:var(--sub);">Mã: ${esc(a.maApp || "Chưa gán")} • Key: <b>${esc(a.keyZip)}</b> • ${esc(a.size)}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:0.88rem;font-weight:800;color:var(--play-green);">${a.downloads}</div>
+                <div style="font-size:0.68rem;color:var(--sub);">lượt tải</div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      } else if (tab === "links") {
+        box.innerHTML = `
+          <div class="sheet-actions">
+            <a class="btn-install" href="${esc(SHEET_CONFIG.sheetEditUrl)}" target="_blank" rel="noopener noreferrer">
+              📊 Mở Google Sheets (Sửa mã app, key ZIP, mô tả)
+            </a>
+            <a class="btn-guide" href="https://github.com/${_u}/${_r}/releases" target="_blank" rel="noopener noreferrer">
+              📦 Mở GitHub Releases (Upload file & video .mp4)
+            </a>
+            <a class="btn-get-key" href="https://supabase.com/dashboard/project/jdxewmstevrjjuxpeunt" target="_blank" rel="noopener noreferrer">
+              🗄️ Mở Supabase Dashboard (Quản lý thành viên)
+            </a>
+          </div>
+        `;
+      }
+    }
+
+    async function markRequestDone(id) {
+      if (!sbClient || !isAdminUser()) return;
+      const { error } = await sbClient
+        .from("store_requests")
+        .update({ status: "done" })
+        .eq("id", id);
+      if (error) {
+        showToast("Lỗi cập nhật: " + error.message);
+        return;
+      }
+      showToast("Đã cập nhật trạng thái");
+      renderAdminTabContent("requests");
+    }
+
+    async function deleteRequest(id) {
+      if (!sbClient || !isAdminUser()) return;
+      const { error } = await sbClient
+        .from("store_requests")
+        .delete()
+        .eq("id", id);
+      if (error) {
+        showToast("Lỗi xóa: " + error.message);
+        return;
+      }
+      showToast("Đã xóa mục yêu cầu");
+      renderAdminTabContent("requests");
+    }
+
+    async function submitUserRequest() {
+      if (!currentUser || !sbClient) {
+        showToast("Vui lòng đăng nhập trước khi gửi");
+        return;
+      }
+      const typeEl = document.getElementById("req-type-select");
+      const textEl = document.getElementById("req-content-input");
+      const content = (textEl?.value || "").trim();
+      if (!content) {
+        showToast("Vui lòng nhập nội dung chi tiết");
+        return;
+      }
+
+      const meta = currentUser.user_metadata || {};
+      const userName = meta.full_name || meta.name || meta.user_name || "Thành viên";
+
+      const { error } = await sbClient.from("store_requests").insert({
+        user_email: currentUser.email,
+        user_name: userName,
+        request_type: typeEl?.value || "request_app",
+        content
+      });
+
+      if (error) {
+        showToast("Không gửi được: " + error.message);
+        return;
+      }
+
+      closeSheet();
+      showToast("Đã gửi yêu cầu tới Admin Kuzen store!");
+    }
+
     function openAuthModal() {
       const sheetBody = document.getElementById("sheet-body");
 
@@ -1183,16 +1591,26 @@
             </div>
             <div>
               <div class="sheet-title">${esc(displayName)}</div>
-              <div class="sheet-dev">✓ Đã xác thực qua ${esc(provider)}</div>
+              <div class="sheet-dev">✓ Đã xác thực qua ${esc(provider)} ${isAdminUser() ? "• ADMIN" : ""}</div>
             </div>
           </div>
 
           <div class="sheet-desc">
             <b>Email / ID:</b> ${esc(email)}<br/>
-            <b>Trạng thái:</b> Thành viên đã xác thực trên ${esc(STORE_BRAND.name)}.
+            <b>Đặc quyền thành viên:</b> Gửi yêu cầu app mới, báo link lỗi trực tiếp tới Admin và lưu trạng thái phiên làm việc.
           </div>
 
           <div class="sheet-actions" style="margin-top:16px;">
+            ${
+              isAdminUser()
+                ? `<button type="button" class="btn-guide" style="background:var(--admin-purple-bg);color:var(--admin-purple);border-color:#ddd6fe;" onclick="openAdminModal()">
+                    ⚙️ Mở Bảng Điều Khiển Admin
+                  </button>`
+                : ""
+            }
+            <button type="button" class="btn-install" onclick="openAboutModal('support')">
+              📩 Gửi yêu cầu app / Báo lỗi
+            </button>
             <button type="button" class="btn-logout" onclick="signOutUser()">
               Đăng xuất tài khoản
             </button>
@@ -1211,7 +1629,7 @@
           </div>
 
           <p style="font-size:0.86rem;color:var(--sub);margin:14px 0;">
-            Đăng nhập bằng tài khoản Google hoặc Discord của bạn. Hệ thống không yêu cầu hay lưu trữ mật khẩu.
+            Đăng nhập bằng tài khoản Google hoặc Discord để gửi yêu cầu thêm ứng dụng, báo link hỏng và đồng bộ đặc quyền thành viên.
           </p>
 
           <div class="sheet-actions">
@@ -1233,6 +1651,55 @@
     }
 
     function openAboutModal(tab) {
+      const sheetBody = document.getElementById("sheet-body");
+
+      if (tab === "support") {
+        sheetBody.innerHTML = `
+          <div class="sheet-header">
+            <div class="sheet-icon" style="background: linear-gradient(135deg, #01875f, #34a853);">📩</div>
+            <div>
+              <div class="sheet-title">Yêu cầu App & Báo lỗi</div>
+              <div class="sheet-dev">${esc(STORE_BRAND.name)} Support</div>
+            </div>
+          </div>
+
+          ${
+            currentUser
+              ? `
+                <div class="form-group">
+                  <label class="form-label">Loại phản hồi</label>
+                  <select class="form-select" id="req-type-select">
+                    <option value="request_app">✨ Yêu cầu thêm ứng dụng / ROM mới</option>
+                    <option value="report_bug">🐞 Báo lỗi link tải / thiếu video / sai key</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nội dung chi tiết</label>
+                  <textarea class="form-textarea" id="req-content-input" placeholder="Nhập tên ứng dụng, phiên bản hoặc lỗi bạn gặp phải..."></textarea>
+                </div>
+                <div class="sheet-actions" style="margin-top:14px;">
+                  <button type="button" class="btn-install" style="border:none;cursor:pointer;" onclick="submitUserRequest()">
+                    Gửi tới Admin
+                  </button>
+                </div>
+              `
+              : `
+                <div class="sheet-desc">
+                  Vui lòng <b>Đăng nhập bằng Google hoặc Discord</b> để gửi yêu cầu thêm ứng dụng hoặc báo link hỏng trực tiếp tới Admin (giúp chống spam và nhận phản hồi nhanh hơn).
+                </div>
+                <div class="sheet-actions" style="margin-top:14px;">
+                  <button type="button" class="btn-install" style="border:none;cursor:pointer;" onclick="openAuthModal()">
+                    Đăng nhập ngay
+                  </button>
+                </div>
+              `
+          }
+        `;
+        document.getElementById("overlay").classList.add("open");
+        document.getElementById("detail-sheet").classList.add("open");
+        return;
+      }
+
       const contentMap = {
         about: {
           title: "Giới thiệu & Cam kết Uy tín",
@@ -1256,18 +1723,10 @@
           body: `
             ${STORE_BRAND.name} tôn trọng bản quyền của các nhà phát triển. Nếu bạn là chủ sở hữu hợp pháp của nội dung nào được liệt kê và muốn yêu cầu gỡ bỏ, vui lòng liên hệ qua trang GitHub chính thức của dự án để được xử lý trong vòng 24–48 giờ.
           `
-        },
-        support: {
-          title: "Hỗ trợ & Báo lỗi",
-          sub: "Kết nối với quản trị viên",
-          body: `
-            Nếu gặp link tải lỗi, thiếu video hướng dẫn hoặc muốn đề xuất thêm ứng dụng mới lên kho, bạn có thể đăng nhập bằng <b>Discord</b> hoặc gửi phản hồi trực tiếp trên mục Issues của kho lưu trữ GitHub.
-          `
         }
       };
 
       const info = contentMap[tab] || contentMap.about;
-      const sheetBody = document.getElementById("sheet-body");
       sheetBody.innerHTML = `
         <div class="sheet-header">
           <div class="sheet-icon" style="background: linear-gradient(135deg, #01875f, #34a853);">
